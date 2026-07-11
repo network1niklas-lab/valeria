@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#2a1418" />
+<title>Für Valeria ❤️</title>
+<meta name="description" content="Eine kleine Überraschung – ein persönlicher Brief für Valeria." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#2a1418; --bg2:#1a0d12;
+    --paper1:#f7f0e2; --paper2:#ece0c8;
+    --ink:#3a2118;
+    --env1:#c88a7a; --env2:#a86a5a;
+    --rose:#c94a5a; --rose-soft:#e59aa0;
+    --gold:#e8c26a;
+    --script:"Dancing Script","Segoe Script",cursive;
+    --serif:"Cormorant Garamond",Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow-x:hidden}
+  body{
+    font-family:var(--serif);
+    color:#f5e6e2;
+    background:
+      radial-gradient(ellipse at 20% 10%, #4a1e28 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 90%, #2a1030 0%, transparent 55%),
+      linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;
+    position:relative;
+  }
+  button{font-family:inherit;background:none;border:none;cursor:pointer;color:inherit}
+
+  .bg-hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .bg-hearts span{
+    position:absolute;bottom:-40px;color:var(--rose-soft);
+    filter:drop-shadow(0 0 6px rgba(201,74,90,.5));
+    animation:floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) scale(.6);opacity:0}
+    15%{opacity:1}
+    100%{transform:translateY(-110vh) scale(1);opacity:0}
+  }
+
+  .sparkles{position:absolute;inset:0;pointer-events:none;z-index:10}
+  .sparkles span{
+    position:absolute;border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 8px var(--gold),0 0 14px var(--rose-soft);
+    animation:sparkle 2s ease-in-out infinite;
+  }
+  @keyframes sparkle{
+    0%,100%{opacity:0;transform:scale(0) rotate(0)}
+    50%{opacity:1;transform:scale(1) rotate(180deg)}
+  }
+
+  .stage{position:relative;z-index:20;width:100%;display:flex;justify-content:center;align-items:center;flex-direction:column}
+
+  .envelope-wrap{perspective:1200px;display:flex;flex-direction:column;align-items:center;gap:28px}
+  .envelope{
+    position:relative;width:min(86vw,380px);aspect-ratio:3/2;border-radius:8px;
+    background:linear-gradient(160deg,var(--env1) 0%,var(--env2) 100%);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 10px 20px -10px rgba(0,0,0,.4),
+               0 0 40px rgba(201,74,90,.35),0 0 80px rgba(232,194,106,.15);
+    transform-style:preserve-3d;
+    animation:softPulse 2.4s ease-in-out infinite;
+  }
+  .envelope.open{animation:none}
+  .envelope::before{
+    content:"";position:absolute;inset:0;border-radius:8px;
+    background:
+      linear-gradient(45deg,transparent 49%,rgba(120,50,40,.35) 50%,transparent 51%),
+      linear-gradient(-45deg,transparent 49%,rgba(120,50,40,.35) 50%,transparent 51%);
+  }
+  .flap{
+    position:absolute;top:0;left:0;right:0;height:60%;z-index:5;
+    background:linear-gradient(180deg,#d09383,#b87466);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;transform:rotateX(0);
+    transition:transform 1.4s cubic-bezier(.65,0,.35,1);
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
+    backface-visibility:hidden;
+  }
+  .envelope.open .flap{transform:rotateX(-180deg)}
+  .seal{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:56px;height:56px;border-radius:50%;z-index:8;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 30% 30%,#d95c6a,#8a2a30);
+    box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 -2px 4px rgba(0,0,0,.3);
+    color:#fff5f0;font-family:var(--script);font-size:26px;font-weight:700;
+  }
+  @keyframes softPulse{
+    0%,100%{transform:scale(1);filter:brightness(1)}
+    50%{transform:scale(1.03);filter:brightness(1.08)}
+  }
+
+  .cover-title{text-align:center}
+  .cover-title h1{
+    font-family:var(--script);font-size:clamp(34px,7vw,50px);
+    color:#f5e0dc;text-shadow:0 2px 8px rgba(0,0,0,.5);font-weight:700;
+  }
+  .cover-title h1 .heart{color:var(--rose)}
+  .cover-title p{
+    margin-top:12px;font-size:13px;letter-spacing:.25em;text-transform:uppercase;
+    color:rgba(230,200,195,.8);
+  }
+
+  .transition-line{
+    font-family:var(--script);font-size:clamp(26px,5.5vw,38px);
+    text-align:center;color:#f4e0dc;text-shadow:0 2px 10px rgba(0,0,0,.5);
+    padding:0 20px;
+  }
+  .transition-line .heart{color:var(--rose)}
+
+  .letter-wrap{width:100%;max-width:640px;padding:20px 4px}
+  .letter{
+    position:relative;border-radius:18px;padding:44px 24px;
+    background:
+      linear-gradient(180deg,var(--paper1) 0%,var(--paper2) 100%),
+      repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,50,30,.06) 27px 28px);
+    background-blend-mode:multiply;
+    color:var(--ink);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 10px 20px -10px rgba(0,0,0,.4);
+    font-family:var(--serif);font-size:17px;line-height:1.9;
+  }
+  @media(min-width:640px){.letter{padding:56px 48px;font-size:19px}}
+  .letter-text{white-space:pre-line}
+  .ps{
+    margin-top:36px;padding-top:28px;
+    border-top:1px dashed rgba(120,50,30,.35);
+    font-style:italic;color:#5c2f22;white-space:pre-line;
+  }
+  .sign{
+    margin-top:28px;text-align:right;
+    font-family:var(--script);font-size:28px;color:var(--rose);
+  }
+  .rose{position:absolute;width:60px;height:60px;color:var(--rose);opacity:.85;animation:drift 6s ease-in-out infinite}
+  .rose.tl{top:-12px;left:-12px}
+  .rose.br{bottom:-12px;right:-12px;transform:rotate(180deg)}
+  @keyframes drift{0%,100%{transform:translate(0,0) rotate(var(--r,0deg))}50%{transform:translate(8px,-12px) rotate(var(--r,0deg))}}
+  .rose.br{--r:180deg}
+
+  .caret{display:inline-block;width:2px;height:1em;background:var(--ink);vertical-align:-2px;animation:blink 1s step-end infinite;margin-left:2px}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  .closing{margin-top:56px;position:relative;text-align:center;padding-bottom:20px}
+  .closing .big-heart{
+    font-size:clamp(112px,20vw,160px);line-height:1;color:var(--rose);
+    filter:drop-shadow(0 0 30px rgba(201,74,90,.7)) drop-shadow(0 0 60px rgba(232,194,106,.4));
+    animation:heartBurst .9s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .closing p{
+    margin-top:24px;font-family:var(--script);
+    font-size:clamp(30px,6vw,44px);color:#f5e0dc;
+    text-shadow:0 2px 20px rgba(201,74,90,.7);
+    opacity:0;animation:fadeSlideUp .8s ease-out .6s forwards;
+  }
+  .closing .heart{color:var(--rose)}
+  .petal-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .petal-rain span{
+    position:absolute;top:-20px;color:var(--rose);
+    filter:drop-shadow(0 0 6px rgba(201,74,90,.6));
+    animation:petalFall linear forwards;
+  }
+  @keyframes petalFall{
+    0%{transform:translateY(0) rotate(0);opacity:0}
+    10%{opacity:1}
+    100%{transform:translateY(80vh) rotate(360deg);opacity:0}
+  }
+  @keyframes heartBurst{
+    0%{transform:scale(0) rotate(-15deg);opacity:0}
+    40%{transform:scale(1.2) rotate(5deg);opacity:1}
+    100%{transform:scale(1) rotate(0);opacity:1}
+  }
+  @keyframes fadeSlideUp{0%{transform:translateY(15px);opacity:0}100%{transform:translateY(0);opacity:1}}
+  @keyframes letterRise{0%{transform:translateY(20px) scale(.95);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+  .rise{animation:letterRise 1.2s cubic-bezier(.22,1,.36,1) forwards}
+  .fade-in{animation:fadeSlideUp .8s ease-out forwards}
+
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div class="stage" id="stage">
+
+  <div class="envelope-wrap" id="envStage">
+    <button class="envelope" id="envelope" aria-label="Umschlag öffnen">
+      <div class="flap"></div>
+      <div class="seal">V</div>
+    </button>
+    <div class="cover-title fade-in" id="cover">
+      <h1>Für Valeria <span class="heart">❤</span></h1>
+      <p>Tippe zum Öffnen</p>
+    </div>
+  </div>
+
+  <div class="transition-line hidden fade-in" id="transition">
+    Eine kleine Überraschung für dich, Valeria <span class="heart">❤</span>
+  </div>
+
+  <div class="letter-wrap hidden rise" id="letterStage">
+    <article class="letter">
+      <svg class="rose tl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32 34c-6 0-10-4-10-9s4-9 10-9 10 4 10 9-4 9-10 9z"/>
+        <path d="M32 34c-4 0-7-3-7-6s3-6 7-6 7 3 7 6-3 6-7 6z"/>
+        <path d="M32 34c-2 0-4-2-4-4s2-4 4-4 4 2 4 4-2 4-4 4z"/>
+        <path d="M32 34v18"/><path d="M32 44c-4-2-8-1-10 2"/><path d="M32 48c4-2 8-1 10 2"/>
+      </svg>
+      <svg class="rose br" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32 34c-6 0-10-4-10-9s4-9 10-9 10 4 10 9-4 9-10 9z"/>
+        <path d="M32 34c-4 0-7-3-7-6s3-6 7-6 7 3 7 6-3 6-7 6z"/>
+        <path d="M32 34c-2 0-4-2-4-4s2-4 4-4 4 2 4 4-2 4-4 4z"/>
+        <path d="M32 34v18"/><path d="M32 44c-4-2-8-1-10 2"/><path d="M32 48c4-2 8-1 10 2"/>
+      </svg>
+
+      <div class="letter-text" id="letterText"></div>
+      <div class="ps hidden" id="psBlock"></div>
+      <p class="sign hidden" id="sign">— Für dich ❤</p>
+    </article>
+
+    <div class="closing hidden" id="closing">
+      <div class="petal-rain" id="petalRain"></div>
+      <div class="big-heart">❤</div>
+      <p>Bis ganz bald, Valeria <span class="heart">❤</span></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LETTER = `Hey Valeria❤️
+
+Wenn du das hier gerade liest, wollte ich dir einfach mal eine kleine Überraschung dalassen.
+
+Ich hoffe, du genießt deinen Urlaub richtig, lachst viel und sammelst ganz viele schöne Momente, an die du dich noch lange erinnerst.
+
+Auch wenn ich gerade nicht bei dir sein kann, bist du trotzdem ständig in meinen Gedanken. Ich freu mich jetzt schon total darauf, wenn du wieder da bist und ich mir alles von deinem Urlaub anhören darf.
+
+Bis dahin wünsche ich dir einfach eine richtig schöne Zeit. Pass gut auf dich auf und vergiss nicht, zwischendurch auch mal einfach zu lächeln.
+
+Ich vermisse dich und freu mich schon sehr darauf, dich wiederzusehen. ❤️😘`;
+
+const PS = `P.S. ❤️
+
+Ich wollte dir einfach zeigen, dass ich an dich denke, auch wenn wir gerade nicht am selben Ort sind.
+
+Ich hoffe, dieser kleine Brief zaubert dir ein Lächeln ins Gesicht und erinnert dich daran, dass jemand an dich denkt. ❤️`;
+
+(function(){
+  const c = document.getElementById('bgHearts');
+  for(let i=0;i<14;i++){
+    const s = document.createElement('span');
+    s.textContent = '❤';
+    s.style.left = Math.random()*100+'%';
+    s.style.fontSize = (12+Math.random()*18)+'px';
+    s.style.opacity = (0.25+Math.random()*0.4).toFixed(2);
+    s.style.animationDelay = (Math.random()*8)+'s';
+    s.style.animationDuration = (8+Math.random()*8)+'s';
+    c.appendChild(s);
+  }
+})();
+
+function spawnSparkles(target, count){
+  const wrap = document.createElement('div');
+  wrap.className = 'sparkles';
+  for(let i=0;i<count;i++){
+    const s = document.createElement('span');
+    const sz = 3+Math.random()*4;
+    s.style.width=sz+'px';s.style.height=sz+'px';
+    s.style.top=Math.random()*100+'%';
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*2)+'s';
+    wrap.appendChild(s);
+  }
+  target.appendChild(wrap);
+  return wrap;
+}
+
+function typewrite(el, text, speed, done){
+  let i = 0;
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  el.textContent = '';
+  el.appendChild(caret);
+  function step(){
+    if(i >= text.length){ caret.remove(); done && done(); return; }
+    const ch = text[i++];
+    caret.insertAdjacentText('beforebegin', ch);
+    let d = speed;
+    if(ch === '\n') d = speed*4;
+    else if(ch === '.' || ch === ',' || ch === '!' || ch === '?') d = speed*6;
+    setTimeout(step, d);
+  }
+  step();
+}
+
+const envelope = document.getElementById('envelope');
+const envStage = document.getElementById('envStage');
+const cover = document.getElementById('cover');
+const transition = document.getElementById('transition');
+const letterStage = document.getElementById('letterStage');
+const letterText = document.getElementById('letterText');
+const psBlock = document.getElementById('psBlock');
+const sign = document.getElementById('sign');
+const closing = document.getElementById('closing');
+const petalRain = document.getElementById('petalRain');
+
+let opened = false;
+envelope.addEventListener('click', () => {
+  if(opened) return;
+  opened = true;
+  envelope.classList.add('open');
+  cover.classList.add('hidden');
+  spawnSparkles(envStage, 30);
+
+  setTimeout(() => {
+    envStage.classList.add('hidden');
+    transition.classList.remove('hidden');
+    spawnSparkles(transition, 40);
+  }, 1500);
+
+  setTimeout(() => {
+    transition.classList.add('hidden');
+    letterStage.classList.remove('hidden');
+    typewrite(letterText, LETTER, 28, () => {
+      setTimeout(() => {
+        psBlock.classList.remove('hidden');
+        typewrite(psBlock, PS, 26, () => {
+          sign.classList.remove('hidden');
+          sign.classList.add('fade-in');
+          setTimeout(showClosing, 1400);
+        });
+      }, 900);
+    });
+  }, 3400);
+});
+
+function showClosing(){
+  closing.classList.remove('hidden');
+  for(let i=0;i<22;i++){
+    const p = document.createElement('span');
+    p.textContent = '❤';
+    p.style.left = Math.random()*100+'%';
+    p.style.fontSize = (10+Math.random()*16)+'px';
+    p.style.animationDelay = (Math.random()*2)+'s';
+    p.style.animationDuration = (3+Math.random()*3)+'s';
+    petalRain.appendChild(p);
+  }
+  setTimeout(() => closing.scrollIntoView({behavior:'smooth', block:'center'}), 200);
+}
+</script>
+</body>
+</html>
