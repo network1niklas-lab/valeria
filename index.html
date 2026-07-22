@@ -2,523 +2,413 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Eine kleine Überraschung ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0514" />
+<title>Für dich ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    font-family: 'Georgia', 'Times New Roman', serif;
-    background: #000; color: #fff;
-    user-select: none;
+  :root{
+    --bg-0:#08040f;
+    --bg-1:#160726;
+    --bg-2:#2a0e2e;
+    --rose:#ff6b8a;
+    --rose-deep:#c9184a;
+    --gold:#f4d58d;
+    --cream:#fbeee6;
+    --ink:rgba(251,238,230,.92);
+    --ink-soft:rgba(251,238,230,.6);
   }
-  #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--bg-0);color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;font-weight:300;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overscroll-behavior:none;touch-action:manipulation}
+  body{position:fixed;inset:0;width:100%}
+  h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif;font-weight:300;letter-spacing:.01em}
 
-  canvas#stars {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    z-index: 1;
-  }
+  /* --- Cosmos canvas --- */
+  #stars{position:fixed;inset:0;z-index:0;display:block;background:
+    radial-gradient(ellipse at 30% 20%, #2a0e3e 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 80%, #3a0f2e 0%, transparent 60%),
+    linear-gradient(180deg,#08040f 0%,#0f0620 50%,#1a0824 100%)}
 
-  .scene {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 24px; text-align: center;
-    opacity: 0; pointer-events: none;
-    transition: opacity 1.2s ease;
-    z-index: 2;
-  }
-  .scene.active { opacity: 1; pointer-events: auto; }
+  /* --- Scenes --- */
+  .scene{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+    padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
+    opacity:0;pointer-events:none;transition:opacity 1.6s ease;overflow:hidden}
+  .scene.active{opacity:1;pointer-events:auto}
+  .stack{display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;max-width:560px;width:100%}
 
-  h1, h2, p { line-height: 1.6; letter-spacing: 0.3px; }
-  h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 400; margin-bottom: 1rem; }
-  h2 { font-size: clamp(1.3rem, 4vw, 2rem); font-weight: 400; margin-bottom: 1rem; }
-  p  { font-size: clamp(1rem, 3.4vw, 1.25rem); max-width: 600px; margin: 0.5rem auto; opacity: 0.9; }
+  .eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink-soft)}
+  .title{font-size:clamp(30px,7.5vw,52px);line-height:1.1;color:var(--cream);font-style:italic}
+  .subtitle{font-size:clamp(15px,3.8vw,18px);color:var(--ink-soft);line-height:1.65;max-width:38ch}
 
-  .hint {
-    margin-top: 2rem; font-size: 0.95rem; opacity: 0.7;
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+  .hint{font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--ink-soft);
+    animation:breath 2.6s ease-in-out infinite;margin-top:8px}
+  @keyframes breath{0%,100%{opacity:.35}50%{opacity:.9}}
 
-  .btn {
-    display: inline-block; margin-top: 2rem; padding: 14px 28px;
-    border: 1px solid rgba(255,255,255,0.4);
-    border-radius: 999px; color: #fff; background: rgba(255,255,255,0.05);
-    backdrop-filter: blur(6px); cursor: pointer;
-    font-size: 1rem; font-family: inherit;
-    transition: all 0.3s ease;
-  }
-  .btn:hover, .btn:active { background: rgba(255,255,255,0.18); transform: scale(1.05); }
+  /* Buttons */
+  .btn{appearance:none;border:1px solid rgba(251,238,230,.35);background:rgba(255,255,255,.04);
+    color:var(--cream);padding:14px 26px;border-radius:999px;font-family:inherit;font-size:14px;
+    letter-spacing:.24em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);
+    transition:all .5s ease;font-weight:300}
+  .btn:hover,.btn:active{background:rgba(255,107,138,.15);border-color:var(--rose);
+    box-shadow:0 0 30px rgba(255,107,138,.25);color:#fff}
+  .btn.ghost{border-color:rgba(251,238,230,.2);font-size:12px;padding:10px 20px}
 
-  /* --- Sunset background --- */
-  #sunset {
-    position: absolute; inset: 0; z-index: 0;
-    background: radial-gradient(ellipse at 50% 90%, #ffb26b 0%, #ff6a88 25%, #a55eea 55%, #3a1c71 85%, #000 100%);
-    opacity: 0; transition: opacity 3s ease;
-  }
-  #sunset.on { opacity: 1; }
+  /* --- Scene 1: Intro --- */
+  #scene-intro .heart{font-size:clamp(40px,10vw,64px);color:var(--rose);
+    filter:drop-shadow(0 0 24px rgba(255,107,138,.55));animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
-  /* --- Galaxy / symbols --- */
-  .galaxy {
-    position: relative; width: min(90vw, 500px); height: min(90vw, 500px);
-    max-height: 70vh;
-  }
-  .symbol {
-    position: absolute; width: 90px; height: 90px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2.4rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.25), rgba(255,255,255,0.02));
-    box-shadow: 0 0 30px rgba(255,255,255,0.3), inset 0 0 20px rgba(255,255,255,0.1);
-    cursor: pointer;
-    animation: float 6s ease-in-out infinite;
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
-  }
-  .symbol:hover, .symbol:active {
-    transform: scale(1.2);
-    box-shadow: 0 0 50px rgba(255,255,255,0.7);
-  }
-  .symbol.done { opacity: 0.5; }
-  .symbol.done::after {
-    content: '✓'; position: absolute; top: -6px; right: -6px;
-    background: #4ade80; color: #000; border-radius: 50%;
-    width: 22px; height: 22px; font-size: 0.9rem;
-    display: flex; align-items: center; justify-content: center;
-  }
+  /* --- Scene 2: Sunrise --- */
+  #scene-sunrise .sky{position:absolute;inset:0;background:
+    linear-gradient(180deg,#0a0514 0%,#3a1a3f 40%,#c9184a 75%,#f4a261 92%,#f4d58d 100%);
+    opacity:0;transition:opacity 3s ease}
+  #scene-sunrise.active .sky{opacity:1}
+  #scene-sunrise .sun{position:absolute;left:50%;bottom:-40%;width:min(70vw,420px);aspect-ratio:1;
+    border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff6d5 0%,#f4d58d 40%,#ff9770 80%,transparent 100%);
+    filter:blur(2px);transform:translateX(-50%);transition:bottom 4.5s cubic-bezier(.4,.1,.3,1);opacity:.9}
+  #scene-sunrise.active .sun{bottom:8%}
+  #scene-sunrise .stack{position:relative;z-index:2;margin-top:auto;margin-bottom:14vh}
+  #scene-sunrise .title,#scene-sunrise .subtitle{color:#fff;text-shadow:0 2px 30px rgba(90,10,40,.6)}
 
-  .s1 { top: 5%;   left: 50%; transform: translateX(-50%); animation-delay: 0s; }
-  .s2 { top: 50%;  left: 5%;  animation-delay: 1.5s; }
-  .s3 { top: 50%;  right: 5%; animation-delay: 3s; }
-  .s4 { bottom: 5%; left: 50%; transform: translateX(-50%); animation-delay: 4.5s; }
+  /* --- Scene 3: Globe --- */
+  #scene-globe .globe-wrap{position:relative;width:min(78vw,340px);aspect-ratio:1;
+    display:flex;align-items:center;justify-content:center}
+  .globe{width:100%;height:100%;border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 30%, #4a90c2 0%, #1e5c8a 40%, #0a2540 80%),
+      #0a2540;
+    box-shadow:inset -30px -30px 60px rgba(0,0,0,.6),
+      inset 20px 20px 40px rgba(120,180,220,.15),
+      0 0 60px rgba(74,144,194,.35);
+    animation:spin 40s linear infinite;position:relative;overflow:hidden}
+  .globe::before,.globe::after{content:'';position:absolute;background:rgba(80,140,90,.55);border-radius:40%}
+  .globe::before{width:38%;height:26%;top:28%;left:18%;transform:rotate(-8deg);
+    box-shadow:8% 40% 0 -2% rgba(80,140,90,.4), 25% 60% 0 -4% rgba(80,140,90,.5)}
+  .globe::after{width:22%;height:18%;top:38%;right:20%;transform:rotate(12deg)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pin{position:absolute;width:10px;height:10px;border-radius:50%;z-index:3}
+  .pin::after{content:'';position:absolute;inset:-6px;border-radius:50%;
+    animation:ripple 2s ease-out infinite}
+  .pin.de{top:34%;left:52%;background:var(--gold)}
+  .pin.de::after{border:2px solid var(--gold)}
+  .pin.md{top:39%;left:60%;background:var(--rose)}
+  .pin.md::after{border:2px solid var(--rose)}
+  @keyframes ripple{0%{transform:scale(.6);opacity:1}100%{transform:scale(3);opacity:0}}
+  .line{position:absolute;top:36%;left:53%;width:9%;height:1px;
+    background:linear-gradient(90deg,var(--gold),var(--rose));
+    transform-origin:left;transform:rotate(28deg);z-index:2;
+    box-shadow:0 0 10px rgba(255,107,138,.6)}
 
-  @keyframes float {
-    0%,100% { transform: translate(var(--tx,0), 0) scale(1); }
-    50%     { transform: translate(var(--tx,0), -15px) scale(1.05); }
-  }
-  .s1, .s4 { --tx: -50%; }
+  /* --- Scene 4: Rose --- */
+  #scene-rose .rose-stage{position:relative;width:min(70vw,300px);height:min(70vw,300px);
+    display:flex;align-items:flex-end;justify-content:center}
+  .stem{position:absolute;bottom:0;left:50%;width:3px;height:0;
+    background:linear-gradient(180deg,#2d5016,#4a7c2a);border-radius:2px;
+    transform:translateX(-50%);transition:height 3s ease-out}
+  .active .stem{height:70%}
+  .leaf{position:absolute;bottom:35%;width:40px;height:20px;
+    background:radial-gradient(ellipse at 30% 50%,#4a7c2a,#2d5016);
+    border-radius:0 100% 0 100%;opacity:0;transition:opacity 1.5s ease 1.5s}
+  .leaf.left{left:calc(50% - 42px);transform:rotate(-30deg)}
+  .leaf.right{right:calc(50% - 42px);transform:rotate(150deg) scaleY(-1)}
+  .active .leaf{opacity:1}
+  .bloom{position:absolute;bottom:65%;left:50%;transform:translateX(-50%) scale(0);
+    width:110px;height:110px;transition:transform 2.5s cubic-bezier(.34,1.56,.64,1) 2s;
+    filter:drop-shadow(0 0 30px rgba(255,107,138,.4))}
+  .active .bloom{transform:translateX(-50%) scale(1)}
+  .petal{position:absolute;inset:0;border-radius:50% 10% 50% 10%;
+    background:radial-gradient(circle at 30% 30%,#ff8fa3,#c9184a 70%,#800e2f)}
+  .petal:nth-child(1){transform:rotate(0deg)}
+  .petal:nth-child(2){transform:rotate(72deg) scale(.85)}
+  .petal:nth-child(3){transform:rotate(144deg) scale(.7)}
+  .petal:nth-child(4){transform:rotate(216deg) scale(.85)}
+  .petal:nth-child(5){transform:rotate(288deg) scale(.7)}
+  .core{position:absolute;top:50%;left:50%;width:26px;height:26px;
+    background:radial-gradient(circle,#5c0a1f,#2a0510);border-radius:50%;
+    transform:translate(-50%,-50%)}
 
-  /* --- Rose --- */
-  .rose-wrap {
-    position: relative; width: 200px; height: 300px;
-    display: flex; justify-content: center; align-items: flex-end;
-  }
-  .stem {
-    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 4px; height: 0; background: linear-gradient(to top, #2d5016, #4a7c2a);
-    border-radius: 2px;
-    animation: grow-stem 3s ease-out forwards;
-  }
-  @keyframes grow-stem { to { height: 200px; } }
+  /* --- Scene 5: Galaxy menu --- */
+  #scene-galaxy .stack{gap:16px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px;margin-top:8px}
+  .card{position:relative;padding:22px 16px;border-radius:20px;
+    background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+    border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(14px);
+    cursor:pointer;transition:all .5s ease;text-align:left;overflow:hidden;min-height:120px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .card::before{content:'';position:absolute;top:-40%;right:-30%;width:120px;height:120px;
+    border-radius:50%;background:radial-gradient(circle,var(--_g,rgba(255,107,138,.35)),transparent 70%);
+    filter:blur(20px);opacity:.7;transition:opacity .5s}
+  .card:hover,.card:active{transform:translateY(-3px);border-color:rgba(255,107,138,.35);
+    box-shadow:0 12px 40px rgba(201,24,74,.25)}
+  .card .icon{font-size:22px;opacity:.9}
+  .card .lbl{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--cream);
+    font-style:italic;line-height:1.2;letter-spacing:.01em}
+  .card:nth-child(1){--_g:rgba(255,107,138,.4)}
+  .card:nth-child(2){--_g:rgba(244,213,141,.35)}
+  .card:nth-child(3){--_g:rgba(180,120,220,.35)}
+  .card:nth-child(4){--_g:rgba(120,200,220,.3)}
 
-  .rose {
-    position: absolute; bottom: 180px; left: 50%;
-    transform: translateX(-50%) scale(0);
-    width: 100px; height: 100px;
-    animation: bloom 2.5s ease-out 2.5s forwards;
-  }
-  @keyframes bloom { to { transform: translateX(-50%) scale(1); } }
-  .petal {
-    position: absolute; top: 50%; left: 50%;
-    width: 40px; height: 55px;
-    background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a 60%, #800f2f);
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    transform-origin: center bottom;
-    box-shadow: inset -3px -3px 8px rgba(0,0,0,0.3);
-  }
-  .leaf {
-    position: absolute; bottom: 70px; width: 40px; height: 20px;
-    background: linear-gradient(135deg, #4a7c2a, #2d5016);
-    border-radius: 0 100% 0 100%;
-    opacity: 0; animation: leaf-in 1s ease-out 4s forwards;
-  }
-  .leaf.left { left: calc(50% - 40px); transform: rotate(-30deg); }
-  .leaf.right { right: calc(50% - 40px); transform: rotate(150deg) scaleY(-1); }
-  @keyframes leaf-in { to { opacity: 1; } }
+  /* --- Modal --- */
+  .modal{position:fixed;inset:0;z-index:20;background:rgba(8,4,15,.85);backdrop-filter:blur(20px);
+    display:none;align-items:center;justify-content:center;
+    padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))}
+  .modal.open{display:flex;animation:fadein .5s ease}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .modal-inner{max-width:520px;width:100%;text-align:center;display:flex;flex-direction:column;gap:22px;
+    max-height:85vh;overflow-y:auto;padding:4px}
+  .modal h2{font-size:clamp(26px,6vw,36px);color:var(--cream);font-style:italic}
+  .modal p{font-size:clamp(15px,3.8vw,17px);line-height:1.75;color:var(--ink);font-weight:300}
+  .modal .divider{width:40px;height:1px;background:var(--rose);margin:0 auto;opacity:.6}
 
-  /* --- Card --- */
-  .card {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.2);
-    backdrop-filter: blur(20px);
-    border-radius: 20px;
-    padding: 32px 28px;
-    max-width: 500px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    animation: card-in 0.8s ease-out;
-  }
-  @keyframes card-in {
-    from { opacity: 0; transform: translateY(30px) scale(0.95); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .card p { margin: 1rem 0; }
+  /* --- Finale --- */
+  #scene-finale canvas{position:absolute;inset:0;z-index:1}
+  #scene-finale .stack{position:relative;z-index:2;margin-top:auto;margin-bottom:12vh}
 
-  /* --- World / globe --- */
-  .globe {
-    width: 200px; height: 200px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #4fa3ff, #1e4d8b 70%, #0a1e3a);
-    box-shadow: 0 0 60px rgba(79,163,255,0.5), inset -20px -20px 40px rgba(0,0,0,0.5);
-    position: relative;
-    animation: spin 30s linear infinite;
-    margin-bottom: 2rem;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .globe::before {
-    content: ''; position: absolute; inset: 20% 30% 40% 25%;
-    background: radial-gradient(ellipse, #2d5016, transparent 70%);
-    opacity: 0.7;
-  }
-  .link-line {
-    position: absolute; top: 40%; left: 30%; width: 40%; height: 2px;
-    background: linear-gradient(90deg, transparent, #ffd700, transparent);
-    box-shadow: 0 0 10px #ffd700;
-    animation: shine 2s ease-in-out infinite;
-  }
-  @keyframes shine { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
-
-  /* --- Moon --- */
-  .moon {
-    width: 150px; height: 150px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fffbe6, #e8e0c8 60%, #8b8368);
-    box-shadow: 0 0 80px rgba(255,251,230,0.6);
-    margin-bottom: 2rem;
-    animation: moon-rise 2s ease-out;
-  }
-  @keyframes moon-rise { from { transform: translateY(50px); opacity: 0; } to { transform: none; opacity: 1; } }
-
-  /* --- Falling petals --- */
-  .petal-fall {
-    position: absolute; width: 15px; height: 20px;
-    background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a);
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    animation: fall linear infinite;
-    pointer-events: none;
-  }
-  @keyframes fall {
-    0%   { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
-    10%  { opacity: 1; }
-    100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+  /* Petals falling */
+  .petal-fall{position:fixed;top:-30px;width:14px;height:14px;
+    background:radial-gradient(circle at 30% 30%,#ff8fa3,#c9184a);
+    border-radius:50% 10% 50% 10%;opacity:.7;z-index:1;pointer-events:none;
+    animation:fall linear infinite}
+  @keyframes fall{
+    0%{transform:translateY(0) rotate(0) translateX(0)}
+    100%{transform:translateY(110vh) rotate(720deg) translateX(60px)}
   }
 
-  /* --- Secret / lucky --- */
-  .lucky-star {
-    font-size: 3rem; cursor: pointer;
-    animation: pulse 2s ease-in-out infinite;
-    filter: drop-shadow(0 0 20px #fff);
-  }
-  .lucky-msg {
-    margin-top: 2rem;
-    font-size: 1.3rem;
-    min-height: 3rem;
-    transition: opacity 0.5s ease;
-  }
-
-  /* --- Heart of stars in finale --- */
-  #heart-canvas {
-    position: absolute; inset: 0;
-    pointer-events: none;
-  }
-
-  .glow-text { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
-
-  .rose-mini {
-    font-size: 4rem; margin: 1rem 0;
-    filter: drop-shadow(0 0 20px #ff4d6d);
-    animation: pulse 3s ease-in-out infinite;
+  @media(max-width:380px){
+    .cards{grid-template-columns:1fr}
+    .card{min-height:auto}
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="sunset"></div>
-  <canvas id="stars"></canvas>
 
-  <!-- Scene 1: Intro -->
-  <div id="scene-intro" class="scene active">
-    <h1 class="glow-text">Eine kleine Überraschung für dich ❤️</h1>
-    <p class="hint">Tippe, um zu beginnen</p>
+<canvas id="stars"></canvas>
+
+<!-- Scene 1: Intro -->
+<section class="scene active" id="scene-intro">
+  <div class="stack">
+    <div class="heart">♥</div>
+    <div class="eyebrow">für dich</div>
+    <h1 class="title">Eine kleine Überraschung<br>nur für dich</h1>
+    <p class="subtitle">Manche Dinge sagt man nicht mit Worten allein.<br>Nimm dir einen Moment.</p>
+    <button class="btn" data-next="sunrise">Beginnen</button>
+    <div class="hint">Tippe, um zu öffnen</div>
   </div>
+</section>
 
-  <!-- Scene 2: World -->
-  <div id="scene-world" class="scene">
-    <div class="globe"><div class="link-line"></div></div>
-    <h2>Auch wenn gerade Kilometer zwischen uns liegen…</h2>
-    <p id="world-p2" style="opacity:0; transition:opacity 1.5s;">Manchmal kann ein kleiner Gedanke trotzdem ganz nah sein.</p>
-    <button class="btn" id="to-rose" style="opacity:0; transition:opacity 1s;">Weiter 🌹</button>
+<!-- Scene 2: Sunrise -->
+<section class="scene" id="scene-sunrise">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <div class="stack">
+    <div class="eyebrow" style="color:#fff9">ein neuer tag</div>
+    <h1 class="title">Jeder Sonnenaufgang<br><em>erinnert mich an dich</em></h1>
+    <button class="btn" data-next="globe">Weiter</button>
   </div>
+</section>
 
-  <!-- Scene 3: Rose grows -->
-  <div id="scene-rose" class="scene">
-    <div class="rose-wrap">
+<!-- Scene 3: Globe -->
+<section class="scene" id="scene-globe">
+  <div class="stack">
+    <div class="eyebrow">zwei orte · ein herz</div>
+    <div class="globe-wrap">
+      <div class="globe"></div>
+      <span class="line"></span>
+      <span class="pin de" title="Deutschland"></span>
+      <span class="pin md" title="Moldau"></span>
+    </div>
+    <p class="subtitle">Zwischen uns liegen Länder, Sprachen, Kilometer.<br>Und trotzdem — kein Abstand, der zählt.</p>
+    <button class="btn" data-next="rose">Weiter</button>
+  </div>
+</section>
+
+<!-- Scene 4: Rose -->
+<section class="scene" id="scene-rose">
+  <div class="stack">
+    <div class="eyebrow">für dich gewachsen</div>
+    <div class="rose-stage">
       <div class="stem"></div>
       <div class="leaf left"></div>
       <div class="leaf right"></div>
-      <div class="rose" id="rose"></div>
-    </div>
-    <h2 style="margin-top:2rem;">Manchmal braucht es keine großen Dinge…</h2>
-    <p>Manchmal reicht eine kleine Geste, um jemandem zu zeigen, dass man an ihn denkt.</p>
-    <button class="btn" id="to-galaxy">Deine Welt entdecken ✨</button>
-  </div>
-
-  <!-- Scene 4: Galaxy -->
-  <div id="scene-galaxy" class="scene">
-    <h2 style="margin-bottom: 1rem;">Deine kleine Welt ✨</h2>
-    <p style="opacity:0.7; margin-bottom:2rem;">Tippe auf ein Symbol</p>
-    <div class="galaxy">
-      <div class="symbol s1" data-target="msg">❤️</div>
-      <div class="symbol s2" data-target="miss">🌙</div>
-      <div class="symbol s3" data-target="rose2">🌹</div>
-      <div class="symbol s4" data-target="secret">✨</div>
-    </div>
-  </div>
-
-  <!-- Scene 5: Message -->
-  <div id="scene-msg" class="scene">
-    <div class="card">
-      <h2>❤️</h2>
-      <p>„Hey V ❤️ ich wollte dir einfach eine kleine Freude machen."</p>
-      <p>„Nicht, weil es einen besonderen Anlass braucht, sondern weil du mir wichtig bist."</p>
-      <p>„Manchmal sind es die kleinen Dinge, die zeigen, dass jemand an dich denkt."</p>
-      <p style="font-style:italic;">„Danke, dass du ein Teil meines Lebens geworden bist ❤️"</p>
-      <button class="btn back-btn">Zurück 🌌</button>
-    </div>
-  </div>
-
-  <!-- Scene 6: Miss -->
-  <div id="scene-miss" class="scene">
-    <div class="moon"></div>
-    <div class="card">
-      <p>„Falls du irgendwann einen Moment hast, in dem du mich vermisst…"</p>
-      <p>„Denk daran, dass irgendwo jemand gerade auch an dich denkt."</p>
-      <p>„Entfernung bedeutet nur, dass zwei Menschen nicht am selben Ort sind."</p>
-      <p style="font-style:italic;">„Nicht, dass sie sich weniger wichtig sind. ❤️"</p>
-      <button class="btn back-btn">Zurück 🌌</button>
-    </div>
-  </div>
-
-  <!-- Scene 7: Rose 2 -->
-  <div id="scene-rose2" class="scene">
-    <div class="rose-mini">🌹</div>
-    <div class="card">
-      <p>„Eine Rose hält nicht ewig…"</p>
-      <p>„Aber die Bedeutung dahinter kann bleiben."</p>
-      <p>„Ich wollte dir nicht einfach Blumen schicken."</p>
-      <p>„Ich wollte dir ein kleines Zeichen geben, dass ich an dich gedacht habe."</p>
-      <p style="font-style:italic;">„Diese Rose ist ein kleiner Gruß von mir zu dir 🌹"</p>
-      <button class="btn back-btn">Zurück 🌌</button>
-    </div>
-  </div>
-
-  <!-- Scene 8: Secret -->
-  <div id="scene-secret" class="scene">
-    <div id="secret-start">
-      <p style="opacity:0.7; margin-bottom:2rem;">...</p>
-      <div class="lucky-star" id="lucky-star">✨</div>
-      <p class="hint" style="margin-top:2rem;">Tippe den Lichtpunkt</p>
-    </div>
-    <div id="secret-content" style="display:none;">
-      <h2>Du hast den geheimen Bereich gefunden ✨</h2>
-      <p style="margin: 1.5rem 0;">Tippe einen Stern für eine kleine Nachricht</p>
-      <div style="font-size:2.5rem; display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;">
-        <span class="lucky-star star-pick">⭐</span>
-        <span class="lucky-star star-pick">⭐</span>
-        <span class="lucky-star star-pick">⭐</span>
-        <span class="lucky-star star-pick">⭐</span>
+      <div class="bloom">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div>
+        <div class="core"></div>
       </div>
-      <p class="lucky-msg" id="lucky-msg"></p>
-      <button class="btn back-btn">Zurück 🌌</button>
     </div>
+    <p class="subtitle">Eine Rose, die nie verwelkt —<br>so wie das, was ich für dich fühle.</p>
+    <button class="btn" data-next="galaxy">Weiter</button>
   </div>
+</section>
 
-  <!-- Scene 9: Finale -->
-  <div id="scene-finale" class="scene">
-    <canvas id="heart-canvas"></canvas>
-    <div class="rose-mini" style="position:relative; z-index:2;">🌹</div>
-    <h2 class="glow-text" style="position:relative; z-index:2;">Manche Menschen sind wie Sterne.</h2>
-    <p style="position:relative; z-index:2;">Man sieht sie nicht immer, aber sie bringen Licht ins Leben.</p>
-    <p style="position:relative; z-index:2; margin-top:2rem; font-size:1.4rem;" class="glow-text">Danke, dass es dich gibt ❤️</p>
+<!-- Scene 5: Galaxy -->
+<section class="scene" id="scene-galaxy">
+  <div class="stack">
+    <div class="eyebrow">wähle einen stern</div>
+    <h2 class="title" style="font-size:clamp(24px,6vw,36px)">Vier kleine Welten<br><em>für dich</em></h2>
+    <div class="cards">
+      <button class="card" data-modal="message">
+        <span class="icon">✉</span>
+        <span class="lbl">Meine Nachricht<br>an dich</span>
+      </button>
+      <button class="card" data-modal="miss">
+        <span class="icon">☾</span>
+        <span class="lbl">Wenn ich dich<br>vermisse</span>
+      </button>
+      <button class="card" data-modal="rose">
+        <span class="icon">🌹</span>
+        <span class="lbl">Warum diese<br>Rose</span>
+      </button>
+      <button class="card" data-modal="secret">
+        <span class="icon">✦</span>
+        <span class="lbl">Eine geheime<br>Überraschung</span>
+      </button>
+    </div>
+    <button class="btn ghost" data-next="finale" style="margin-top:14px">Zum Finale</button>
+  </div>
+</section>
+
+<!-- Scene 6: Finale -->
+<section class="scene" id="scene-finale">
+  <canvas id="heart-canvas"></canvas>
+  <div class="stack">
+    <div class="eyebrow">immer</div>
+    <h1 class="title" id="finale-title">Du bist mein<br><em>Lieblingsstern</em></h1>
+    <p class="subtitle">Egal wo du bist, egal wie weit —<br>du leuchtest in meinem Himmel.</p>
+    <button class="btn" onclick="location.reload()">Von vorne</button>
+  </div>
+</section>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-inner">
+    <h2 id="m-title"></h2>
+    <div class="divider"></div>
+    <p id="m-body"></p>
+    <button class="btn" onclick="closeModal()">Schließen</button>
   </div>
 </div>
 
 <script>
-/* ---------- Star field ---------- */
-const canvas = document.getElementById('stars');
-const ctx = canvas.getContext('2d');
-let W, H, stars = [];
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-  stars = Array.from({length: 180}, () => ({
-    x: Math.random()*W, y: Math.random()*H,
-    r: Math.random()*1.5 + 0.3,
-    a: Math.random(),
-    da: (Math.random()*0.02)+0.005,
-    vx: (Math.random()-0.5)*0.05,
-    vy: (Math.random()-0.5)*0.05,
+/* ---------- Starfield ---------- */
+const c = document.getElementById('stars');
+const ctx = c.getContext('2d');
+let stars=[], W, H, dpr = Math.min(window.devicePixelRatio||1, 2);
+function resize(){
+  W = c.width = innerWidth * dpr;
+  H = c.height = innerHeight * dpr;
+  c.style.width = innerWidth+'px'; c.style.height = innerHeight+'px';
+  stars = Array.from({length: Math.floor((innerWidth*innerHeight)/6000)}, ()=>({
+    x:Math.random()*W, y:Math.random()*H,
+    r:Math.random()*1.4*dpr + .3*dpr,
+    a:Math.random()*.6+.2,
+    s:Math.random()*.4+.05,
+    tw:Math.random()*Math.PI*2
   }));
 }
-resize();
-window.addEventListener('resize', resize);
-
-let starSpeed = 1;
-function drawStars() {
+resize(); addEventListener('resize', resize);
+function tick(t){
   ctx.clearRect(0,0,W,H);
-  for (const s of stars) {
-    s.a += s.da; if (s.a > 1 || s.a < 0) s.da *= -1;
-    s.x += s.vx * starSpeed; s.y += s.vy * starSpeed;
-    if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
-    if (s.y < 0) s.y = H; if (s.y > H) s.y = 0;
+  for(const s of stars){
+    s.tw += .02;
+    const alpha = s.a * (.6 + .4*Math.sin(s.tw));
     ctx.beginPath();
-    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
     ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,240,220,${alpha})`;
+    ctx.shadowBlur = 8*dpr; ctx.shadowColor = 'rgba(255,200,180,.6)';
     ctx.fill();
+    s.y += s.s; if(s.y > H) s.y = 0;
   }
-  requestAnimationFrame(drawStars);
+  ctx.shadowBlur = 0;
+  requestAnimationFrame(tick);
 }
-drawStars();
+requestAnimationFrame(tick);
 
-/* ---------- Rose petals build ---------- */
-const rose = document.getElementById('rose');
-const petalCount = 14;
-for (let i = 0; i < petalCount; i++) {
-  const p = document.createElement('div');
-  p.className = 'petal';
-  const angle = (360 / petalCount) * i;
-  const scale = 1 - (i / petalCount) * 0.4;
-  p.style.transform = `translate(-50%, -80%) rotate(${angle}deg) scale(${scale})`;
-  rose.appendChild(p);
+/* ---------- Scene nav ---------- */
+function show(id){
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('scene-'+id);
+  el.classList.add('active');
+  if(id==='finale') drawHeart();
+  if(id==='galaxy') spawnPetals();
 }
+document.querySelectorAll('[data-next]').forEach(b=>{
+  b.addEventListener('click',()=>show(b.dataset.next));
+});
+// intro also tap-anywhere
+document.getElementById('scene-intro').addEventListener('click', e=>{
+  if(e.target.tagName!=='BUTTON') show('sunrise');
+});
 
-/* ---------- Scene management ---------- */
-const scenes = {
-  intro: document.getElementById('scene-intro'),
-  world: document.getElementById('scene-world'),
-  rose:  document.getElementById('scene-rose'),
-  galaxy:document.getElementById('scene-galaxy'),
-  msg:   document.getElementById('scene-msg'),
-  miss:  document.getElementById('scene-miss'),
-  rose2: document.getElementById('scene-rose2'),
-  secret:document.getElementById('scene-secret'),
-  finale:document.getElementById('scene-finale'),
+/* ---------- Modal ---------- */
+const contents = {
+  message:{t:'Meine Nachricht an dich', b:'Es gibt Menschen, die den Raum betreten und plötzlich ist alles wärmer. Du bist so ein Mensch für mich. Danke, dass es dich gibt — genau so, wie du bist.'},
+  miss:{t:'Wenn ich dich vermisse', b:'Dann schaue ich in den Himmel. Der gleiche Mond, der über Moldau steht, leuchtet auch über mir. Und irgendwie fühlt es sich an, als wärst du gar nicht so weit weg.'},
+  rose:{t:'Warum diese Rose', b:'Eine echte Rose verblüht. Diese hier nicht. So wie meine Gefühle für dich — sie werden nicht welk, egal wie viel Zeit vergeht.'},
+  secret:{t:'Deine kleine Überraschung', b:'Immer wenn du diese Seite öffnest, denke an mich. Und wisse: irgendwo, ein paar Länder entfernt, denkt gerade jemand an dich. ❤'}
 };
-function show(name) {
-  Object.values(scenes).forEach(s => s.classList.remove('active'));
-  scenes[name].classList.add('active');
-}
-
-const visited = new Set();
-function markVisited(name) {
-  visited.add(name);
-  const map = { msg: '.s1', miss: '.s2', rose2: '.s3', secret: '.s4' };
-  const el = document.querySelector(map[name]);
-  if (el) el.classList.add('done');
-  if (visited.size === 4) {
-    setTimeout(() => show('finale'), 400);
-    setTimeout(drawHeart, 800);
-  }
-}
-
-/* ---------- Intro -> World ---------- */
-scenes.intro.addEventListener('click', () => {
-  document.getElementById('sunset').classList.add('on');
-  starSpeed = 15;
-  setTimeout(() => { starSpeed = 1; }, 3000);
-  setTimeout(() => show('world'), 2500);
-  setTimeout(() => document.getElementById('world-p2').style.opacity = 1, 5500);
-  setTimeout(() => document.getElementById('to-rose').style.opacity = 1, 7500);
-}, { once: true });
-
-document.getElementById('to-rose').addEventListener('click', () => show('rose'));
-document.getElementById('to-galaxy').addEventListener('click', () => show('galaxy'));
-
-/* ---------- Galaxy symbols ---------- */
-document.querySelectorAll('.symbol').forEach(sym => {
-  sym.addEventListener('click', () => {
-    const t = sym.dataset.target;
-    show(t);
-    if (t === 'rose2') spawnPetals();
+const modal = document.getElementById('modal');
+document.querySelectorAll('[data-modal]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const c = contents[b.dataset.modal];
+    document.getElementById('m-title').textContent = c.t;
+    document.getElementById('m-body').textContent = c.b;
+    modal.classList.add('open');
   });
 });
+function closeModal(){ modal.classList.remove('open'); }
+modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
 
-/* ---------- Back buttons ---------- */
-document.querySelectorAll('.back-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    // find current scene
-    const current = document.querySelector('.scene.active');
-    const name = current.id.replace('scene-','');
-    markVisited(name);
-    if (visited.size < 4) show('galaxy');
-  });
-});
-
-/* ---------- Petals falling ---------- */
-function spawnPetals() {
-  const container = scenes.rose2;
-  // clear old
-  container.querySelectorAll('.petal-fall').forEach(p => p.remove());
-  for (let i = 0; i < 20; i++) {
+/* ---------- Petals ---------- */
+let petalsSpawned=false;
+function spawnPetals(){
+  if(petalsSpawned) return; petalsSpawned=true;
+  for(let i=0;i<14;i++){
     const p = document.createElement('div');
     p.className = 'petal-fall';
-    p.style.left = Math.random()*100 + '%';
-    p.style.animationDuration = (5 + Math.random()*5) + 's';
-    p.style.animationDelay = (Math.random()*3) + 's';
-    container.appendChild(p);
+    p.style.left = Math.random()*100+'vw';
+    p.style.animationDuration = (8+Math.random()*8)+'s';
+    p.style.animationDelay = (Math.random()*8)+'s';
+    p.style.opacity = .3+Math.random()*.5;
+    p.style.transform = `scale(${.6+Math.random()*.8})`;
+    document.body.appendChild(p);
   }
 }
 
-/* ---------- Secret / lucky ---------- */
-document.getElementById('lucky-star').addEventListener('click', () => {
-  document.getElementById('secret-start').style.display = 'none';
-  document.getElementById('secret-content').style.display = 'block';
-});
-const messages = [
-  '⭐ „Lächle heute einmal für mich 😊"',
-  '⭐ „Ich hoffe, dein Tag wird schön."',
-  '⭐ „Vergiss nicht, wie besonders du bist ❤️"',
-  '⭐ „Ich freue mich darauf, dich wiederzusehen."',
-  '⭐ „Du bist wundervoll, genau so wie du bist."',
-  '⭐ „Ein kleiner Gruß, nur für dich 🌹"',
-];
-document.querySelectorAll('.star-pick').forEach(s => {
-  s.addEventListener('click', () => {
-    const msg = document.getElementById('lucky-msg');
-    msg.style.opacity = 0;
-    setTimeout(() => {
-      msg.textContent = messages[Math.floor(Math.random()*messages.length)];
-      msg.style.opacity = 1;
-    }, 300);
-  });
-});
-
-/* ---------- Heart of stars finale ---------- */
-function drawHeart() {
-  const c = document.getElementById('heart-canvas');
-  const x = c.getContext('2d');
-  c.width = window.innerWidth; c.height = window.innerHeight;
-  const cx = c.width/2, cy = c.height/2;
-  const scale = Math.min(c.width, c.height) / 30;
-  const points = [];
-  for (let t = 0; t < Math.PI*2; t += 0.15) {
-    const px = 16 * Math.pow(Math.sin(t), 3);
-    const py = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
-    points.push({ x: cx + px*scale, y: cy + py*scale, a: 0 });
+/* ---------- Heart canvas ---------- */
+function drawHeart(){
+  const cv = document.getElementById('heart-canvas');
+  const g = cv.getContext('2d');
+  const w = cv.width = innerWidth*dpr, h = cv.height = innerHeight*dpr;
+  cv.style.width = innerWidth+'px'; cv.style.height = innerHeight+'px';
+  const pts=[];
+  const scale = Math.min(innerWidth, innerHeight)*0.018*dpr;
+  const cx = w/2, cy = h/2 - 40*dpr;
+  for(let t=0;t<Math.PI*2;t+=0.06){
+    const x = 16*Math.pow(Math.sin(t),3);
+    const y = -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    pts.push({x:cx+x*scale, y:cy+y*scale, tw:Math.random()*Math.PI*2});
   }
-  let frame = 0;
-  function anim() {
-    x.clearRect(0,0,c.width,c.height);
-    points.forEach((p,i) => {
-      if (i <= frame) p.a = Math.min(1, p.a + 0.05);
-      x.beginPath();
-      x.fillStyle = `rgba(255,180,200,${p.a})`;
-      x.shadowColor = '#ff6a88';
-      x.shadowBlur = 15;
-      x.arc(p.x, p.y, 3, 0, Math.PI*2);
-      x.fill();
-    });
-    frame++;
-    if (frame < points.length + 30) requestAnimationFrame(anim);
+  function loop(){
+    g.clearRect(0,0,w,h);
+    for(const p of pts){
+      p.tw+=.05;
+      const a = .5+.5*Math.sin(p.tw);
+      g.beginPath();
+      g.arc(p.x, p.y, 2.2*dpr, 0, Math.PI*2);
+      g.fillStyle = `rgba(255,140,170,${a})`;
+      g.shadowBlur = 14*dpr; g.shadowColor='rgba(255,107,138,.9)';
+      g.fill();
+    }
+    if(document.getElementById('scene-finale').classList.contains('active'))
+      requestAnimationFrame(loop);
   }
-  anim();
+  loop();
 }
 </script>
 </body>
