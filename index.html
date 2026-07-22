@@ -1,688 +1,525 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Eine kleine Überraschung ❤️</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #000; color: #fff;
+    user-select: none;
+  }
+  #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Eine kleine Überraschung für dich ❤️" },
-      { name: "description", content: "Eine kleine Reise durch das Universum – nur für dich." },
-      { property: "og:title", content: "Eine kleine Überraschung für dich ❤️" },
-      { property: "og:description", content: "Eine kleine Reise durch das Universum – nur für dich." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Experience,
+  canvas#stars {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 1;
+  }
+
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+    z-index: 2;
+  }
+  .scene.active { opacity: 1; pointer-events: auto; }
+
+  h1, h2, p { line-height: 1.6; letter-spacing: 0.3px; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 400; margin-bottom: 1rem; }
+  h2 { font-size: clamp(1.3rem, 4vw, 2rem); font-weight: 400; margin-bottom: 1rem; }
+  p  { font-size: clamp(1rem, 3.4vw, 1.25rem); max-width: 600px; margin: 0.5rem auto; opacity: 0.9; }
+
+  .hint {
+    margin-top: 2rem; font-size: 0.95rem; opacity: 0.7;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  .btn {
+    display: inline-block; margin-top: 2rem; padding: 14px 28px;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 999px; color: #fff; background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(6px); cursor: pointer;
+    font-size: 1rem; font-family: inherit;
+    transition: all 0.3s ease;
+  }
+  .btn:hover, .btn:active { background: rgba(255,255,255,0.18); transform: scale(1.05); }
+
+  /* --- Sunset background --- */
+  #sunset {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 50% 90%, #ffb26b 0%, #ff6a88 25%, #a55eea 55%, #3a1c71 85%, #000 100%);
+    opacity: 0; transition: opacity 3s ease;
+  }
+  #sunset.on { opacity: 1; }
+
+  /* --- Galaxy / symbols --- */
+  .galaxy {
+    position: relative; width: min(90vw, 500px); height: min(90vw, 500px);
+    max-height: 70vh;
+  }
+  .symbol {
+    position: absolute; width: 90px; height: 90px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.25), rgba(255,255,255,0.02));
+    box-shadow: 0 0 30px rgba(255,255,255,0.3), inset 0 0 20px rgba(255,255,255,0.1);
+    cursor: pointer;
+    animation: float 6s ease-in-out infinite;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .symbol:hover, .symbol:active {
+    transform: scale(1.2);
+    box-shadow: 0 0 50px rgba(255,255,255,0.7);
+  }
+  .symbol.done { opacity: 0.5; }
+  .symbol.done::after {
+    content: '✓'; position: absolute; top: -6px; right: -6px;
+    background: #4ade80; color: #000; border-radius: 50%;
+    width: 22px; height: 22px; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .s1 { top: 5%;   left: 50%; transform: translateX(-50%); animation-delay: 0s; }
+  .s2 { top: 50%;  left: 5%;  animation-delay: 1.5s; }
+  .s3 { top: 50%;  right: 5%; animation-delay: 3s; }
+  .s4 { bottom: 5%; left: 50%; transform: translateX(-50%); animation-delay: 4.5s; }
+
+  @keyframes float {
+    0%,100% { transform: translate(var(--tx,0), 0) scale(1); }
+    50%     { transform: translate(var(--tx,0), -15px) scale(1.05); }
+  }
+  .s1, .s4 { --tx: -50%; }
+
+  /* --- Rose --- */
+  .rose-wrap {
+    position: relative; width: 200px; height: 300px;
+    display: flex; justify-content: center; align-items: flex-end;
+  }
+  .stem {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 0; background: linear-gradient(to top, #2d5016, #4a7c2a);
+    border-radius: 2px;
+    animation: grow-stem 3s ease-out forwards;
+  }
+  @keyframes grow-stem { to { height: 200px; } }
+
+  .rose {
+    position: absolute; bottom: 180px; left: 50%;
+    transform: translateX(-50%) scale(0);
+    width: 100px; height: 100px;
+    animation: bloom 2.5s ease-out 2.5s forwards;
+  }
+  @keyframes bloom { to { transform: translateX(-50%) scale(1); } }
+  .petal {
+    position: absolute; top: 50%; left: 50%;
+    width: 40px; height: 55px;
+    background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a 60%, #800f2f);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform-origin: center bottom;
+    box-shadow: inset -3px -3px 8px rgba(0,0,0,0.3);
+  }
+  .leaf {
+    position: absolute; bottom: 70px; width: 40px; height: 20px;
+    background: linear-gradient(135deg, #4a7c2a, #2d5016);
+    border-radius: 0 100% 0 100%;
+    opacity: 0; animation: leaf-in 1s ease-out 4s forwards;
+  }
+  .leaf.left { left: calc(50% - 40px); transform: rotate(-30deg); }
+  .leaf.right { right: calc(50% - 40px); transform: rotate(150deg) scaleY(-1); }
+  @keyframes leaf-in { to { opacity: 1; } }
+
+  /* --- Card --- */
+  .card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: card-in 0.8s ease-out;
+  }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card p { margin: 1rem 0; }
+
+  /* --- World / globe --- */
+  .globe {
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #4fa3ff, #1e4d8b 70%, #0a1e3a);
+    box-shadow: 0 0 60px rgba(79,163,255,0.5), inset -20px -20px 40px rgba(0,0,0,0.5);
+    position: relative;
+    animation: spin 30s linear infinite;
+    margin-bottom: 2rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .globe::before {
+    content: ''; position: absolute; inset: 20% 30% 40% 25%;
+    background: radial-gradient(ellipse, #2d5016, transparent 70%);
+    opacity: 0.7;
+  }
+  .link-line {
+    position: absolute; top: 40%; left: 30%; width: 40%; height: 2px;
+    background: linear-gradient(90deg, transparent, #ffd700, transparent);
+    box-shadow: 0 0 10px #ffd700;
+    animation: shine 2s ease-in-out infinite;
+  }
+  @keyframes shine { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  /* --- Moon --- */
+  .moon {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe6, #e8e0c8 60%, #8b8368);
+    box-shadow: 0 0 80px rgba(255,251,230,0.6);
+    margin-bottom: 2rem;
+    animation: moon-rise 2s ease-out;
+  }
+  @keyframes moon-rise { from { transform: translateY(50px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* --- Falling petals --- */
+  .petal-fall {
+    position: absolute; width: 15px; height: 20px;
+    background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: fall linear infinite;
+    pointer-events: none;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+  }
+
+  /* --- Secret / lucky --- */
+  .lucky-star {
+    font-size: 3rem; cursor: pointer;
+    animation: pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #fff);
+  }
+  .lucky-msg {
+    margin-top: 2rem;
+    font-size: 1.3rem;
+    min-height: 3rem;
+    transition: opacity 0.5s ease;
+  }
+
+  /* --- Heart of stars in finale --- */
+  #heart-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+
+  .glow-text { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+
+  .rose-mini {
+    font-size: 4rem; margin: 1rem 0;
+    filter: drop-shadow(0 0 20px #ff4d6d);
+    animation: pulse 3s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sunset"></div>
+  <canvas id="stars"></canvas>
+
+  <!-- Scene 1: Intro -->
+  <div id="scene-intro" class="scene active">
+    <h1 class="glow-text">Eine kleine Überraschung für dich ❤️</h1>
+    <p class="hint">Tippe, um zu beginnen</p>
+  </div>
+
+  <!-- Scene 2: World -->
+  <div id="scene-world" class="scene">
+    <div class="globe"><div class="link-line"></div></div>
+    <h2>Auch wenn gerade Kilometer zwischen uns liegen…</h2>
+    <p id="world-p2" style="opacity:0; transition:opacity 1.5s;">Manchmal kann ein kleiner Gedanke trotzdem ganz nah sein.</p>
+    <button class="btn" id="to-rose" style="opacity:0; transition:opacity 1s;">Weiter 🌹</button>
+  </div>
+
+  <!-- Scene 3: Rose grows -->
+  <div id="scene-rose" class="scene">
+    <div class="rose-wrap">
+      <div class="stem"></div>
+      <div class="leaf left"></div>
+      <div class="leaf right"></div>
+      <div class="rose" id="rose"></div>
+    </div>
+    <h2 style="margin-top:2rem;">Manchmal braucht es keine großen Dinge…</h2>
+    <p>Manchmal reicht eine kleine Geste, um jemandem zu zeigen, dass man an ihn denkt.</p>
+    <button class="btn" id="to-galaxy">Deine Welt entdecken ✨</button>
+  </div>
+
+  <!-- Scene 4: Galaxy -->
+  <div id="scene-galaxy" class="scene">
+    <h2 style="margin-bottom: 1rem;">Deine kleine Welt ✨</h2>
+    <p style="opacity:0.7; margin-bottom:2rem;">Tippe auf ein Symbol</p>
+    <div class="galaxy">
+      <div class="symbol s1" data-target="msg">❤️</div>
+      <div class="symbol s2" data-target="miss">🌙</div>
+      <div class="symbol s3" data-target="rose2">🌹</div>
+      <div class="symbol s4" data-target="secret">✨</div>
+    </div>
+  </div>
+
+  <!-- Scene 5: Message -->
+  <div id="scene-msg" class="scene">
+    <div class="card">
+      <h2>❤️</h2>
+      <p>„Hey V ❤️ ich wollte dir einfach eine kleine Freude machen."</p>
+      <p>„Nicht, weil es einen besonderen Anlass braucht, sondern weil du mir wichtig bist."</p>
+      <p>„Manchmal sind es die kleinen Dinge, die zeigen, dass jemand an dich denkt."</p>
+      <p style="font-style:italic;">„Danke, dass du ein Teil meines Lebens geworden bist ❤️"</p>
+      <button class="btn back-btn">Zurück 🌌</button>
+    </div>
+  </div>
+
+  <!-- Scene 6: Miss -->
+  <div id="scene-miss" class="scene">
+    <div class="moon"></div>
+    <div class="card">
+      <p>„Falls du irgendwann einen Moment hast, in dem du mich vermisst…"</p>
+      <p>„Denk daran, dass irgendwo jemand gerade auch an dich denkt."</p>
+      <p>„Entfernung bedeutet nur, dass zwei Menschen nicht am selben Ort sind."</p>
+      <p style="font-style:italic;">„Nicht, dass sie sich weniger wichtig sind. ❤️"</p>
+      <button class="btn back-btn">Zurück 🌌</button>
+    </div>
+  </div>
+
+  <!-- Scene 7: Rose 2 -->
+  <div id="scene-rose2" class="scene">
+    <div class="rose-mini">🌹</div>
+    <div class="card">
+      <p>„Eine Rose hält nicht ewig…"</p>
+      <p>„Aber die Bedeutung dahinter kann bleiben."</p>
+      <p>„Ich wollte dir nicht einfach Blumen schicken."</p>
+      <p>„Ich wollte dir ein kleines Zeichen geben, dass ich an dich gedacht habe."</p>
+      <p style="font-style:italic;">„Diese Rose ist ein kleiner Gruß von mir zu dir 🌹"</p>
+      <button class="btn back-btn">Zurück 🌌</button>
+    </div>
+  </div>
+
+  <!-- Scene 8: Secret -->
+  <div id="scene-secret" class="scene">
+    <div id="secret-start">
+      <p style="opacity:0.7; margin-bottom:2rem;">...</p>
+      <div class="lucky-star" id="lucky-star">✨</div>
+      <p class="hint" style="margin-top:2rem;">Tippe den Lichtpunkt</p>
+    </div>
+    <div id="secret-content" style="display:none;">
+      <h2>Du hast den geheimen Bereich gefunden ✨</h2>
+      <p style="margin: 1.5rem 0;">Tippe einen Stern für eine kleine Nachricht</p>
+      <div style="font-size:2.5rem; display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;">
+        <span class="lucky-star star-pick">⭐</span>
+        <span class="lucky-star star-pick">⭐</span>
+        <span class="lucky-star star-pick">⭐</span>
+        <span class="lucky-star star-pick">⭐</span>
+      </div>
+      <p class="lucky-msg" id="lucky-msg"></p>
+      <button class="btn back-btn">Zurück 🌌</button>
+    </div>
+  </div>
+
+  <!-- Scene 9: Finale -->
+  <div id="scene-finale" class="scene">
+    <canvas id="heart-canvas"></canvas>
+    <div class="rose-mini" style="position:relative; z-index:2;">🌹</div>
+    <h2 class="glow-text" style="position:relative; z-index:2;">Manche Menschen sind wie Sterne.</h2>
+    <p style="position:relative; z-index:2;">Man sieht sie nicht immer, aber sie bringen Licht ins Leben.</p>
+    <p style="position:relative; z-index:2; margin-top:2rem; font-size:1.4rem;" class="glow-text">Danke, dass es dich gibt ❤️</p>
+  </div>
+</div>
+
+<script>
+/* ---------- Star field ---------- */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [];
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  stars = Array.from({length: 180}, () => ({
+    x: Math.random()*W, y: Math.random()*H,
+    r: Math.random()*1.5 + 0.3,
+    a: Math.random(),
+    da: (Math.random()*0.02)+0.005,
+    vx: (Math.random()-0.5)*0.05,
+    vy: (Math.random()-0.5)*0.05,
+  }));
+}
+resize();
+window.addEventListener('resize', resize);
+
+let starSpeed = 1;
+function drawStars() {
+  ctx.clearRect(0,0,W,H);
+  for (const s of stars) {
+    s.a += s.da; if (s.a > 1 || s.a < 0) s.da *= -1;
+    s.x += s.vx * starSpeed; s.y += s.vy * starSpeed;
+    if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
+    if (s.y < 0) s.y = H; if (s.y > H) s.y = 0;
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ---------- Rose petals build ---------- */
+const rose = document.getElementById('rose');
+const petalCount = 14;
+for (let i = 0; i < petalCount; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  const angle = (360 / petalCount) * i;
+  const scale = 1 - (i / petalCount) * 0.4;
+  p.style.transform = `translate(-50%, -80%) rotate(${angle}deg) scale(${scale})`;
+  rose.appendChild(p);
+}
+
+/* ---------- Scene management ---------- */
+const scenes = {
+  intro: document.getElementById('scene-intro'),
+  world: document.getElementById('scene-world'),
+  rose:  document.getElementById('scene-rose'),
+  galaxy:document.getElementById('scene-galaxy'),
+  msg:   document.getElementById('scene-msg'),
+  miss:  document.getElementById('scene-miss'),
+  rose2: document.getElementById('scene-rose2'),
+  secret:document.getElementById('scene-secret'),
+  finale:document.getElementById('scene-finale'),
+};
+function show(name) {
+  Object.values(scenes).forEach(s => s.classList.remove('active'));
+  scenes[name].classList.add('active');
+}
+
+const visited = new Set();
+function markVisited(name) {
+  visited.add(name);
+  const map = { msg: '.s1', miss: '.s2', rose2: '.s3', secret: '.s4' };
+  const el = document.querySelector(map[name]);
+  if (el) el.classList.add('done');
+  if (visited.size === 4) {
+    setTimeout(() => show('finale'), 400);
+    setTimeout(drawHeart, 800);
+  }
+}
+
+/* ---------- Intro -> World ---------- */
+scenes.intro.addEventListener('click', () => {
+  document.getElementById('sunset').classList.add('on');
+  starSpeed = 15;
+  setTimeout(() => { starSpeed = 1; }, 3000);
+  setTimeout(() => show('world'), 2500);
+  setTimeout(() => document.getElementById('world-p2').style.opacity = 1, 5500);
+  setTimeout(() => document.getElementById('to-rose').style.opacity = 1, 7500);
+}, { once: true });
+
+document.getElementById('to-rose').addEventListener('click', () => show('rose'));
+document.getElementById('to-galaxy').addEventListener('click', () => show('galaxy'));
+
+/* ---------- Galaxy symbols ---------- */
+document.querySelectorAll('.symbol').forEach(sym => {
+  sym.addEventListener('click', () => {
+    const t = sym.dataset.target;
+    show(t);
+    if (t === 'rose2') spawnPetals();
+  });
 });
 
-type Scene =
-  | "intro"
-  | "galaxy"
-  | "globe"
-  | "rose"
-  | "hub"
-  | "message"
-  | "miss"
-  | "why-rose"
-  | "surprise"
-  | "finale";
+/* ---------- Back buttons ---------- */
+document.querySelectorAll('.back-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    // find current scene
+    const current = document.querySelector('.scene.active');
+    const name = current.id.replace('scene-','');
+    markVisited(name);
+    if (visited.size < 4) show('galaxy');
+  });
+});
 
-const surpriseMessages = [
-  "⭐ Lächle heute einmal für mich 😊",
-  "⭐ Ich hoffe, dein Tag wird schön.",
-  "⭐ Vergiss nicht, wie besonders du bist ❤️",
-  "⭐ Ich freue mich darauf, dich wiederzusehen.",
-  "⭐ Du bist mehr wert, als du denkst ✨",
-  "⭐ Irgendwo denkt jemand gerade an dich 🌙",
+/* ---------- Petals falling ---------- */
+function spawnPetals() {
+  const container = scenes.rose2;
+  // clear old
+  container.querySelectorAll('.petal-fall').forEach(p => p.remove());
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal-fall';
+    p.style.left = Math.random()*100 + '%';
+    p.style.animationDuration = (5 + Math.random()*5) + 's';
+    p.style.animationDelay = (Math.random()*3) + 's';
+    container.appendChild(p);
+  }
+}
+
+/* ---------- Secret / lucky ---------- */
+document.getElementById('lucky-star').addEventListener('click', () => {
+  document.getElementById('secret-start').style.display = 'none';
+  document.getElementById('secret-content').style.display = 'block';
+});
+const messages = [
+  '⭐ „Lächle heute einmal für mich 😊"',
+  '⭐ „Ich hoffe, dein Tag wird schön."',
+  '⭐ „Vergiss nicht, wie besonders du bist ❤️"',
+  '⭐ „Ich freue mich darauf, dich wiederzusehen."',
+  '⭐ „Du bist wundervoll, genau so wie du bist."',
+  '⭐ „Ein kleiner Gruß, nur für dich 🌹"',
 ];
+document.querySelectorAll('.star-pick').forEach(s => {
+  s.addEventListener('click', () => {
+    const msg = document.getElementById('lucky-msg');
+    msg.style.opacity = 0;
+    setTimeout(() => {
+      msg.textContent = messages[Math.floor(Math.random()*messages.length)];
+      msg.style.opacity = 1;
+    }, 300);
+  });
+});
 
-function Stars({ count = 120, className = "" }: { count?: number; className?: string }) {
-  const stars = Array.from({ length: count }, (_, i) => ({
-    id: i,
-    top: Math.random() * 100,
-    left: Math.random() * 100,
-    size: Math.random() * 2 + 0.5,
-    delay: Math.random() * 4,
-    duration: Math.random() * 3 + 2,
-  }));
-  return (
-    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      {stars.map((s) => (
-        <span
-          key={s.id}
-          className="absolute rounded-full bg-white"
-          style={{
-            top: `${s.top}%`,
-            left: `${s.left}%`,
-            width: `${s.size}px`,
-            height: `${s.size}px`,
-            opacity: 0.8,
-            animation: `twinkle ${s.duration}s ease-in-out ${s.delay}s infinite`,
-            boxShadow: "0 0 6px rgba(255,255,255,0.8)",
-          }}
-        />
-      ))}
-    </div>
-  );
+/* ---------- Heart of stars finale ---------- */
+function drawHeart() {
+  const c = document.getElementById('heart-canvas');
+  const x = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const cx = c.width/2, cy = c.height/2;
+  const scale = Math.min(c.width, c.height) / 30;
+  const points = [];
+  for (let t = 0; t < Math.PI*2; t += 0.15) {
+    const px = 16 * Math.pow(Math.sin(t), 3);
+    const py = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+    points.push({ x: cx + px*scale, y: cy + py*scale, a: 0 });
+  }
+  let frame = 0;
+  function anim() {
+    x.clearRect(0,0,c.width,c.height);
+    points.forEach((p,i) => {
+      if (i <= frame) p.a = Math.min(1, p.a + 0.05);
+      x.beginPath();
+      x.fillStyle = `rgba(255,180,200,${p.a})`;
+      x.shadowColor = '#ff6a88';
+      x.shadowBlur = 15;
+      x.arc(p.x, p.y, 3, 0, Math.PI*2);
+      x.fill();
+    });
+    frame++;
+    if (frame < points.length + 30) requestAnimationFrame(anim);
+  }
+  anim();
 }
-
-function Petals() {
-  const petals = Array.from({ length: 14 }, (_, i) => i);
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {petals.map((i) => (
-        <span
-          key={i}
-          className="absolute"
-          style={{
-            top: `-10%`,
-            left: `${Math.random() * 100}%`,
-            width: "14px",
-            height: "14px",
-            borderRadius: "60% 40% 60% 40%",
-            background: "linear-gradient(135deg, #ff6b9d, #c44569)",
-            animation: `fall ${6 + Math.random() * 5}s linear ${Math.random() * 4}s infinite`,
-            opacity: 0.85,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function Rose({ size = 180 }: { size?: number }) {
-  return (
-    <div className="relative" style={{ width: size, height: size * 1.5 }}>
-      <svg viewBox="0 0 200 300" className="h-full w-full drop-shadow-[0_0_40px_rgba(255,90,140,0.55)]">
-        <defs>
-          <radialGradient id="petalCore" cx="50%" cy="55%" r="60%">
-            <stop offset="0%" stopColor="#ffd4e0" />
-            <stop offset="35%" stopColor="#ff6b8f" />
-            <stop offset="75%" stopColor="#b81842" />
-            <stop offset="100%" stopColor="#4a0413" />
-          </radialGradient>
-          <radialGradient id="petalOuter" cx="50%" cy="35%" r="70%">
-            <stop offset="0%" stopColor="#ff8caa" />
-            <stop offset="55%" stopColor="#c81f4a" />
-            <stop offset="100%" stopColor="#3d0210" />
-          </radialGradient>
-          <radialGradient id="petalHighlight" cx="45%" cy="30%" r="45%">
-            <stop offset="0%" stopColor="rgba(255,220,230,0.9)" />
-            <stop offset="100%" stopColor="rgba(255,220,230,0)" />
-          </radialGradient>
-          <linearGradient id="stemGrad" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#3d7a42" />
-            <stop offset="50%" stopColor="#1f4a24" />
-            <stop offset="100%" stopColor="#0d2812" />
-          </linearGradient>
-          <radialGradient id="leafGrad" cx="30%" cy="30%">
-            <stop offset="0%" stopColor="#5aa05f" />
-            <stop offset="70%" stopColor="#256b2c" />
-            <stop offset="100%" stopColor="#0f3315" />
-          </radialGradient>
-          <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.5" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <path d="M100 285 Q92 220 100 160 Q104 140 100 120" stroke="url(#stemGrad)" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-        <path d="M97 240 l-6 -3 l6 -1 z" fill="#1f4a24" />
-        <path d="M103 215 l6 -3 l-6 -1 z" fill="#1f4a24" />
-        <path d="M98 190 l-5 -2 l5 -1 z" fill="#1f4a24" />
-
-        <g fill="url(#leafGrad)">
-          <path d="M100 210 Q65 195 45 210 Q55 230 85 225 Q98 220 100 210 Z" />
-          <path d="M45 210 Q65 212 85 225" stroke="#0f3315" strokeWidth="0.8" fill="none" opacity="0.6" />
-          <path d="M100 235 Q135 220 158 238 Q145 258 115 250 Q102 245 100 235 Z" />
-          <path d="M158 238 Q135 240 115 250" stroke="#0f3315" strokeWidth="0.8" fill="none" opacity="0.6" />
-        </g>
-
-        <g fill="url(#leafGrad)">
-          <path d="M100 145 Q85 140 82 122 Q92 130 100 130 Z" />
-          <path d="M100 145 Q115 140 118 122 Q108 130 100 130 Z" />
-        </g>
-
-        <g style={{ transformOrigin: "100px 95px", animation: "bloom 3s ease-out forwards" }} filter="url(#softGlow)">
-          <path d="M100 145 Q55 130 45 90 Q50 45 95 40 Q100 55 100 95 Z" fill="url(#petalOuter)" />
-          <path d="M100 145 Q145 130 155 90 Q150 45 105 40 Q100 55 100 95 Z" fill="url(#petalOuter)" />
-          <path d="M55 100 Q40 60 75 35 Q95 45 100 90 Z" fill="url(#petalOuter)" opacity="0.95" />
-          <path d="M145 100 Q160 60 125 35 Q105 45 100 90 Z" fill="url(#petalOuter)" opacity="0.95" />
-
-          <path d="M100 130 Q65 118 62 85 Q75 60 100 62 Q100 90 100 100 Z" fill="url(#petalCore)" />
-          <path d="M100 130 Q135 118 138 85 Q125 60 100 62 Q100 90 100 100 Z" fill="url(#petalCore)" />
-          <path d="M75 108 Q68 78 90 65 Q100 78 100 100 Z" fill="url(#petalCore)" opacity="0.9" />
-          <path d="M125 108 Q132 78 110 65 Q100 78 100 100 Z" fill="url(#petalCore)" opacity="0.9" />
-
-          <path d="M100 115 Q82 108 82 92 Q90 82 100 88 Q100 100 100 108 Z" fill="url(#petalCore)" />
-          <path d="M100 115 Q118 108 118 92 Q110 82 100 88 Q100 100 100 108 Z" fill="url(#petalCore)" />
-
-          <path d="M100 105 Q90 100 92 90 Q100 88 100 95 Z" fill="#4a0818" />
-          <path d="M100 105 Q110 100 108 90 Q100 88 100 95 Z" fill="#3a0512" />
-          <ellipse cx="100" cy="94" rx="4" ry="6" fill="#2a0208" />
-
-          <ellipse cx="85" cy="70" rx="14" ry="22" fill="url(#petalHighlight)" opacity="0.6" transform="rotate(-25 85 70)" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-function Globe() {
-  return (
-    <div className="relative mx-auto" style={{ width: 260, height: 260 }}>
-      <svg viewBox="0 0 260 260" className="h-full w-full drop-shadow-[0_0_40px_rgba(100,180,255,0.35)]">
-        <defs>
-          <radialGradient id="ocean" cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stopColor="#7ec8ff" />
-            <stop offset="35%" stopColor="#3479d4" />
-            <stop offset="75%" stopColor="#0f3a7a" />
-            <stop offset="100%" stopColor="#04102e" />
-          </radialGradient>
-          <radialGradient id="atmo" cx="50%" cy="50%" r="50%">
-            <stop offset="70%" stopColor="rgba(120,190,255,0)" />
-            <stop offset="88%" stopColor="rgba(140,200,255,0.35)" />
-            <stop offset="100%" stopColor="rgba(140,200,255,0)" />
-          </radialGradient>
-          <radialGradient id="spec" cx="28%" cy="22%" r="30%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-          </radialGradient>
-          <radialGradient id="shade" cx="75%" cy="75%" r="65%">
-            <stop offset="0%" stopColor="rgba(0,0,0,0)" />
-            <stop offset="70%" stopColor="rgba(0,0,0,0.25)" />
-            <stop offset="100%" stopColor="rgba(0,0,0,0.7)" />
-          </radialGradient>
-          <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#6db56f" />
-            <stop offset="60%" stopColor="#2f7a3a" />
-            <stop offset="100%" stopColor="#1a4a22" />
-          </linearGradient>
-          <linearGradient id="lineGrad" x1="0" x2="1">
-            <stop offset="0%" stopColor="#ffe08a" />
-            <stop offset="50%" stopColor="#ffb0d0" />
-            <stop offset="100%" stopColor="#ff6b9d" />
-          </linearGradient>
-          <clipPath id="globeClip">
-            <circle cx="130" cy="130" r="100" />
-          </clipPath>
-        </defs>
-
-        <circle cx="130" cy="130" r="118" fill="url(#atmo)" />
-        <circle cx="130" cy="130" r="100" fill="url(#ocean)" />
-
-        <g clipPath="url(#globeClip)">
-          <g stroke="rgba(180,220,255,0.12)" strokeWidth="0.5" fill="none">
-            <ellipse cx="130" cy="130" rx="100" ry="30" />
-            <ellipse cx="130" cy="130" rx="100" ry="60" />
-            <ellipse cx="130" cy="130" rx="100" ry="90" />
-            <ellipse cx="130" cy="130" rx="30" ry="100" />
-            <ellipse cx="130" cy="130" rx="60" ry="100" />
-            <ellipse cx="130" cy="130" rx="90" ry="100" />
-          </g>
-
-          <g fill="url(#landGrad)">
-            <path d="M118 78 Q135 72 148 82 Q158 88 156 100 Q150 108 140 106 Q128 108 122 100 Q114 92 118 78 Z" />
-            <path d="M140 68 Q148 62 152 72 Q150 82 144 80 Q138 76 140 68 Z" />
-            <path d="M135 108 Q152 112 158 130 Q160 155 148 172 Q138 182 130 172 Q122 155 126 132 Q128 116 135 108 Z" />
-            <path d="M160 92 Q195 88 210 108 Q205 128 180 128 Q168 122 160 110 Q156 100 160 92 Z" />
-            <path d="M195 128 Q205 132 200 148 Q192 152 190 140 Q188 132 195 128 Z" />
-            <path d="M75 100 Q85 95 92 112 Q90 135 78 150 Q68 145 70 125 Q68 108 75 100 Z" />
-            <path d="M78 158 Q90 162 96 180 Q92 200 82 198 Q72 188 74 172 Q74 162 78 158 Z" />
-          </g>
-
-          <g fill="rgba(255,255,255,0.18)">
-            <ellipse cx="105" cy="90" rx="22" ry="4" />
-            <ellipse cx="170" cy="150" rx="28" ry="5" />
-            <ellipse cx="90" cy="170" rx="18" ry="3" />
-          </g>
-
-          <circle cx="130" cy="130" r="100" fill="url(#shade)" />
-          <circle cx="130" cy="130" r="100" fill="url(#spec)" />
-        </g>
-
-        <circle cx="130" cy="130" r="100" fill="none" stroke="rgba(180,220,255,0.35)" strokeWidth="0.8" />
-
-        <g>
-          <circle cx="138" cy="95" r="8" fill="rgba(255,224,138,0.25)">
-            <animate attributeName="r" values="6;14;6" dur="2.4s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.5;0;0.5" dur="2.4s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="138" cy="95" r="3" fill="#ffe08a" stroke="#fff6d5" strokeWidth="0.6" />
-        </g>
-
-        <g>
-          <circle cx="152" cy="100" r="8" fill="rgba(255,107,157,0.25)">
-            <animate attributeName="r" values="6;14;6" dur="2.4s" begin="1.2s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.5;0;0.5" dur="2.4s" begin="1.2s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="152" cy="100" r="3" fill="#ff6b9d" stroke="#ffd5e5" strokeWidth="0.6" />
-        </g>
-
-        <path d="M138 95 Q145 72 152 100" stroke="url(#lineGrad)" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeDasharray="3 4">
-          <animate attributeName="stroke-dashoffset" values="0;-14" dur="1.4s" repeatCount="indefinite" />
-        </path>
-        <circle r="2.5" fill="#fff">
-          <animateMotion dur="3s" repeatCount="indefinite" path="M138 95 Q145 72 152 100" />
-          <animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite" />
-        </circle>
-
-        <text x="118" y="90" fontSize="7" fill="rgba(255,246,213,0.75)" fontFamily="serif" letterSpacing="1">DE</text>
-        <text x="156" y="112" fontSize="7" fill="rgba(255,213,229,0.85)" fontFamily="serif" letterSpacing="1">MD</text>
-      </svg>
-    </div>
-  );
-}
-
-function Experience() {
-  const [scene, setScene] = useState<Scene>("intro");
-  const [introStep, setIntroStep] = useState(0);
-  const [globeStep, setGlobeStep] = useState(0);
-  const [roseStep, setRoseStep] = useState(0);
-  const [messageStep, setMessageStep] = useState(0);
-  const [missStep, setMissStep] = useState(0);
-  const [whyStep, setWhyStep] = useState(0);
-  const [surpriseFound, setSurpriseFound] = useState(false);
-  const [surpriseMsg, setSurpriseMsg] = useState<string | null>(null);
-  const timers = useRef<number[]>([]);
-
-  const clearTimers = () => {
-    timers.current.forEach((t) => clearTimeout(t));
-    timers.current = [];
-  };
-  useEffect(() => () => clearTimers(), []);
-
-  const schedule = (fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    timers.current.push(id);
-  };
-
-  const startJourney = () => {
-    setIntroStep(1);
-    schedule(() => setScene("globe"), 3500);
-  };
-
-  useEffect(() => {
-    if (scene === "globe") {
-      setGlobeStep(0);
-      schedule(() => setGlobeStep(1), 1200);
-      schedule(() => setGlobeStep(2), 4200);
-      schedule(() => setScene("rose"), 7500);
-    }
-    if (scene === "rose") {
-      setRoseStep(0);
-      schedule(() => setRoseStep(1), 1500);
-      schedule(() => setRoseStep(2), 4000);
-      schedule(() => setScene("hub"), 7500);
-    }
-    if (scene === "message") {
-      setMessageStep(0);
-      schedule(() => setMessageStep(1), 800);
-      schedule(() => setMessageStep(2), 3200);
-      schedule(() => setMessageStep(3), 5800);
-      schedule(() => setMessageStep(4), 8400);
-    }
-    if (scene === "miss") {
-      setMissStep(0);
-      schedule(() => setMissStep(1), 1200);
-      schedule(() => setMissStep(2), 3600);
-      schedule(() => setMissStep(3), 6000);
-    }
-    if (scene === "why-rose") {
-      setWhyStep(0);
-      schedule(() => setWhyStep(1), 1500);
-      schedule(() => setWhyStep(2), 3800);
-      schedule(() => setWhyStep(3), 6200);
-    }
-    if (scene === "surprise") {
-      setSurpriseFound(false);
-      setSurpriseMsg(null);
-    }
-    return clearTimers;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene]);
-
-  const goHub = () => {
-    clearTimers();
-    setScene("hub");
-  };
-
-  return (
-    <>
-      <style>{`
-        @keyframes twinkle { 0%,100%{opacity:.2} 50%{opacity:1} }
-        @keyframes fall {
-          0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
-          10% { opacity: 1; }
-          100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-        }
-        @keyframes bloom {
-          0% { transform: scale(0); opacity: 0; }
-          100% { transform: scale(1); opacity: 1; }
-        }
-        @keyframes floaty {
-          0%,100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
-        }
-        @keyframes zoomGalaxy {
-          0% { transform: scale(1); filter: blur(0); }
-          100% { transform: scale(3.5); filter: blur(2px); }
-        }
-        @keyframes sunsetIn {
-          0% { opacity: 0; }
-          100% { opacity: 1; }
-        }
-        @keyframes riseUp {
-          0% { opacity: 0; transform: translateY(20px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseGlow {
-          0%,100% { box-shadow: 0 0 20px rgba(255,255,255,.4); }
-          50% { box-shadow: 0 0 40px rgba(255,255,255,.9); }
-        }
-        @keyframes moonRise {
-          0% { transform: translateY(80px); opacity: 0; }
-          100% { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes drawHeart {
-          0% { stroke-dashoffset: 1000; }
-          100% { stroke-dashoffset: 0; }
-        }
-        .fade-in { animation: riseUp 1.2s ease-out both; }
-      `}</style>
-
-      <main className="relative min-h-screen w-full overflow-hidden font-serif text-white" style={{ background: "#000" }}>
-        {scene === "intro" && (
-          <section
-            className="relative flex min-h-screen cursor-pointer flex-col items-center justify-center px-6 text-center"
-            style={{
-              background:
-                introStep === 0
-                  ? "radial-gradient(ellipse at center, #0a0a2e 0%, #000 70%)"
-                  : "radial-gradient(ellipse at center, #4a1a5c 0%, #1a0530 50%, #000 100%)",
-              transition: "background 3s ease",
-            }}
-            onClick={introStep === 0 ? startJourney : undefined}
-          >
-            <div style={introStep >= 1 ? { animation: "zoomGalaxy 3.5s ease-in forwards" } : {}}>
-              <Stars count={introStep >= 1 ? 200 : 100} />
-            </div>
-            {introStep === 0 && (
-              <div className="fade-in relative z-10">
-                <h1 className="mb-6 text-3xl font-light tracking-wide sm:text-4xl md:text-5xl" style={{ textShadow: "0 0 30px rgba(255,180,220,.5)" }}>
-                  Eine kleine Überraschung für dich <span className="text-pink-300">❤️</span>
-                </h1>
-                <p className="mt-8 text-sm tracking-[0.3em] text-white/70 uppercase" style={{ animation: "twinkle 2s ease-in-out infinite" }}>
-                  Tippe, um zu beginnen
-                </p>
-              </div>
-            )}
-          </section>
-        )}
-
-        {scene === "globe" && (
-          <section
-            className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center"
-            style={{ background: "linear-gradient(180deg, #ff8a5c 0%, #d94b7a 40%, #6b2a7a 75%, #1a0530 100%)" }}
-          >
-            <Stars count={80} />
-            <div className="fade-in relative z-10" style={{ animation: "floaty 6s ease-in-out infinite" }}>
-              <Globe />
-            </div>
-            <div className="relative z-10 mt-8 min-h-[6rem] max-w-md">
-              {globeStep >= 1 && (
-                <p key="g1" className="fade-in text-lg sm:text-xl font-light" style={{ textShadow: "0 2px 20px rgba(0,0,0,.6)" }}>
-                  „Auch wenn gerade Kilometer zwischen uns liegen…"
-                </p>
-              )}
-              {globeStep >= 2 && (
-                <p key="g2" className="fade-in mt-6 text-lg sm:text-xl font-light" style={{ textShadow: "0 2px 20px rgba(0,0,0,.6)" }}>
-                  „Manchmal kann ein kleiner Gedanke trotzdem ganz nah sein."
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {scene === "rose" && (
-          <section
-            className="relative flex min-h-screen flex-col items-center justify-end px-6 pb-16 text-center"
-            style={{ background: "linear-gradient(180deg, #2a0a3e 0%, #4a1338 50%, #1a0812 100%)" }}
-          >
-            <Stars count={60} />
-            <div className="relative z-10 mb-8">
-              <Rose size={200} />
-            </div>
-            <div className="relative z-10 min-h-[8rem] max-w-md">
-              {roseStep >= 1 && (
-                <p key="r1" className="fade-in text-lg sm:text-xl font-light italic">
-                  „Manchmal braucht es keine großen Dinge…"
-                </p>
-              )}
-              {roseStep >= 2 && (
-                <p key="r2" className="fade-in mt-4 text-lg sm:text-xl font-light italic">
-                  „Manchmal reicht eine kleine Geste, um jemandem zu zeigen, dass man an ihn denkt."
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {scene === "hub" && (
-          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center" style={{ background: "radial-gradient(ellipse at center, #2a0a4a 0%, #0a0520 60%, #000 100%)" }}>
-            <Stars count={150} />
-            <h2 className="fade-in relative z-10 mb-12 text-2xl font-light tracking-wide sm:text-3xl">Deine kleine Galaxie ✨</h2>
-            <div className="relative z-10 grid grid-cols-2 gap-6 sm:gap-10">
-              {[
-                { key: "message", icon: "❤️", label: "Eine Nachricht für dich", delay: "0s" },
-                { key: "miss", icon: "🌙", label: "Wenn du mich vermisst", delay: "1s" },
-                { key: "why-rose", icon: "🌹", label: "Warum diese Rose", delay: "2s" },
-                { key: "surprise", icon: "✨", label: "Eine kleine Überraschung", delay: "1.5s" },
-              ].map((s) => (
-                <button
-                  key={s.key}
-                  onClick={() => setScene(s.key as Scene)}
-                  className="group flex flex-col items-center gap-3 rounded-2xl bg-white/5 p-6 backdrop-blur-sm transition-all hover:scale-110 hover:bg-white/10"
-                  style={{ animation: `floaty 5s ease-in-out ${s.delay} infinite` }}
-                >
-                  <span className="text-5xl transition-transform group-hover:scale-125" style={{ filter: "drop-shadow(0 0 15px rgba(255,200,230,.6))" }}>
-                    {s.icon}
-                  </span>
-                  <span className="text-xs font-light tracking-wide text-white/80 sm:text-sm">{s.label}</span>
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={() => setScene("finale")}
-              className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/30 bg-white/5 px-6 py-2 text-xs tracking-[0.25em] text-white/80 uppercase backdrop-blur transition hover:bg-white/15"
-            >
-              Zurück ins Universum 🌌
-            </button>
-          </section>
-        )}
-
-        {scene === "message" && (
-          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center" style={{ background: "radial-gradient(ellipse at center, #5a1a4a 0%, #1a0518 70%, #000 100%)" }}>
-            <Stars count={80} />
-            <div className="pointer-events-none absolute inset-0">
-              {Array.from({ length: 20 }).map((_, i) => (
-                <span key={i} className="absolute text-pink-300" style={{ top: `${Math.random() * 100}%`, left: `${Math.random() * 100}%`, animation: `floaty ${3 + Math.random() * 3}s ease-in-out infinite`, opacity: 0.6 }}>
-                  ✦
-                </span>
-              ))}
-            </div>
-            <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/20 bg-gradient-to-br from-pink-900/40 to-purple-900/40 p-8 shadow-2xl backdrop-blur-md" style={{ animation: "riseUp 1s ease-out" }}>
-              <div className="mb-6 text-6xl" style={{ animation: "floaty 3s ease-in-out infinite" }}>❤️</div>
-              <div className="space-y-5 text-left">
-                {messageStep >= 1 && (
-                  <p className="fade-in text-lg font-light leading-relaxed">
-                    Hey V ❤️<br />ich wollte dir einfach eine kleine Freude machen.
-                  </p>
-                )}
-                {messageStep >= 2 && (
-                  <p className="fade-in text-base font-light leading-relaxed text-white/90">
-                    Nicht, weil es einen besonderen Anlass braucht, sondern weil du mir wichtig bist.
-                  </p>
-                )}
-                {messageStep >= 3 && (
-                  <p className="fade-in text-base font-light italic leading-relaxed text-white/85">
-                    Manchmal sind es die kleinen Dinge, die zeigen, dass jemand an dich denkt.
-                  </p>
-                )}
-                {messageStep >= 4 && (
-                  <p className="fade-in text-base font-light leading-relaxed text-pink-200">
-                    Danke, dass du ein Teil meines Lebens geworden bist ❤️
-                  </p>
-                )}
-              </div>
-            </div>
-            <BackButton onClick={goHub} />
-          </section>
-        )}
-
-        {scene === "miss" && (
-          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center" style={{ background: "linear-gradient(180deg, #000 0%, #050a2a 60%, #0a0f3a 100%)" }}>
-            <Stars count={250} />
-            <div className="relative z-10 mb-8" style={{ animation: "moonRise 3s ease-out" }}>
-              <div className="relative h-32 w-32 rounded-full" style={{ background: "radial-gradient(circle at 35% 35%, #fff8e0, #ded4a8 60%, #a89b6a 100%)", boxShadow: "0 0 80px rgba(255,240,200,.5), inset -20px -20px 40px rgba(0,0,0,.3)", animation: "pulseGlow 4s ease-in-out infinite" }} />
-            </div>
-            <div className="relative z-10 min-h-[10rem] max-w-md space-y-5">
-              {missStep >= 1 && <p className="fade-in text-lg font-light">„Falls du irgendwann einen Moment hast, in dem du mich vermisst…"</p>}
-              {missStep >= 2 && <p className="fade-in text-lg font-light">„Denk daran, dass irgendwo jemand gerade auch an dich denkt."</p>}
-              {missStep >= 3 && (
-                <>
-                  <p className="fade-in text-base font-light text-white/85">„Entfernung bedeutet nur, dass zwei Menschen nicht am selben Ort sind."</p>
-                  <p className="fade-in text-base font-light text-pink-200">„Nicht, dass sie sich weniger wichtig sind. ❤️"</p>
-                </>
-              )}
-            </div>
-            <BackButton onClick={goHub} />
-          </section>
-        )}
-
-        {scene === "why-rose" && (
-          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center" style={{ background: "linear-gradient(180deg, #2a0a2a 0%, #4a1030 60%, #1a0510 100%)" }}>
-            <Petals />
-            <Stars count={40} />
-            <div className="relative z-10 mb-6">
-              <Rose size={160} />
-            </div>
-            <div className="relative z-10 min-h-[10rem] max-w-md space-y-4">
-              {whyStep >= 1 && <p className="fade-in text-lg font-light italic">„Eine Rose hält nicht ewig…"</p>}
-              {whyStep >= 2 && <p className="fade-in text-lg font-light">„Aber die Bedeutung dahinter kann bleiben."</p>}
-              {whyStep >= 3 && (
-                <>
-                  <p className="fade-in text-base font-light text-white/85">„Ich wollte dir nicht einfach Blumen schicken."</p>
-                  <p className="fade-in text-base font-light text-white/85">„Ich wollte dir ein kleines Zeichen geben, dass ich an dich gedacht habe."</p>
-                  <p className="fade-in mt-3 text-base font-light text-pink-200">„Diese Rose ist ein kleiner Gruß von mir zu dir 🌹"</p>
-                </>
-              )}
-            </div>
-            <BackButton onClick={goHub} />
-          </section>
-        )}
-
-        {scene === "surprise" && (
-          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center" style={{ background: "#000" }}>
-            {!surpriseFound ? (
-              <button
-                onClick={() => setSurpriseFound(true)}
-                aria-label="Lichtpunkt"
-                className="relative h-6 w-6 rounded-full bg-white"
-                style={{ boxShadow: "0 0 40px 10px rgba(255,255,255,.8)", animation: "pulseGlow 2s ease-in-out infinite" }}
-              />
-            ) : (
-              <div className="fade-in relative z-10 max-w-md space-y-8">
-                <Stars count={100} />
-                <h3 className="text-2xl font-light">Du hast den geheimen Bereich gefunden ✨</h3>
-                <p className="text-sm font-light text-white/70">Tippe einen Stern und empfange eine kleine Botschaft.</p>
-                <div className="flex flex-wrap justify-center gap-4">
-                  {surpriseMessages.map((m, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setSurpriseMsg(m)}
-                      className="text-3xl transition-transform hover:scale-125"
-                      style={{ animation: `floaty ${2 + i * 0.3}s ease-in-out infinite`, filter: "drop-shadow(0 0 10px rgba(255,255,200,.7))" }}
-                    >
-                      ⭐
-                    </button>
-                  ))}
-                </div>
-                {surpriseMsg && (
-                  <p key={surpriseMsg} className="fade-in rounded-2xl border border-white/20 bg-white/5 p-5 text-lg font-light backdrop-blur">
-                    {surpriseMsg}
-                  </p>
-                )}
-              </div>
-            )}
-            <BackButton onClick={goHub} />
-            {!surpriseFound && (
-              <p className="absolute bottom-24 text-xs tracking-[0.3em] text-white/40 uppercase">Finde den Lichtpunkt</p>
-            )}
-          </section>
-        )}
-
-        {scene === "finale" && (
-          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center" style={{ background: "radial-gradient(ellipse at center, #3a0a5a 0%, #0a0520 60%, #000 100%)" }}>
-            <Stars count={200} />
-            <div className="relative z-10 mb-8">
-              <svg viewBox="0 0 200 180" className="h-40 w-40">
-                <defs>
-                  <linearGradient id="heartGrad" x1="0" x2="1" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#ff9ec4" />
-                    <stop offset="100%" stopColor="#c44569" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M100 160 C 40 120, 20 70, 50 45 C 75 25, 100 50, 100 70 C 100 50, 125 25, 150 45 C 180 70, 160 120, 100 160 Z"
-                  fill="none"
-                  stroke="url(#heartGrad)"
-                  strokeWidth="2"
-                  strokeDasharray="1000"
-                  style={{ animation: "drawHeart 3s ease-out forwards" }}
-                />
-                {Array.from({ length: 24 }).map((_, i) => {
-                  const angle = (i / 24) * Math.PI * 2;
-                  const x = 100 + Math.cos(angle) * 55;
-                  const y = 85 + Math.sin(angle) * 45;
-                  return <circle key={i} cx={x} cy={y} r="1.5" fill="#fff" style={{ animation: `twinkle ${2 + (i % 3)}s ease-in-out ${i * 0.1}s infinite` }} />;
-                })}
-              </svg>
-            </div>
-            <div className="relative z-10 mb-4">
-              <Rose size={110} />
-            </div>
-            <div className="relative z-10 max-w-md space-y-4">
-              <p className="fade-in text-xl font-light italic">„Manche Menschen sind wie Sterne."</p>
-              <p className="fade-in text-lg font-light">„Man sieht sie nicht immer, aber sie bringen Licht ins Leben."</p>
-              <p className="fade-in mt-6 text-xl font-light text-pink-200">Danke, dass es dich gibt ❤️</p>
-            </div>
-            <button
-              onClick={() => {
-                setScene("intro");
-                setIntroStep(0);
-              }}
-              className="mt-10 rounded-full border border-white/30 bg-white/5 px-6 py-2 text-xs tracking-[0.25em] text-white/70 uppercase backdrop-blur hover:bg-white/15"
-            >
-              Von vorne beginnen
-            </button>
-          </section>
-        )}
-      </main>
-    </>
-  );
-}
-
-function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="absolute top-6 left-6 z-20 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs tracking-wider text-white/70 backdrop-blur transition hover:bg-white/15"
-    >
-      ← zurück
-    </button>
-  );
-}
+</script>
+</body>
+</html>
